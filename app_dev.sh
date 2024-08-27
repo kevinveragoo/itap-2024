@@ -1,0 +1,6 @@
+#!/bin/bash
+rm -rf prisma/migrations
+rm -rf prisma/sqlite
+npm install
+npx prisma format
+npx prisma migrate dev --name init
