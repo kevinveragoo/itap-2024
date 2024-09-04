@@ -1,5 +1,4 @@
 import json
-import os
 import pyecm
 import pyocv
 import sys
@@ -106,7 +105,7 @@ df_out = pd.DataFrame({
     'Cell Voltage [V]': sol.U,
     'State of Charge [%]': z*100,
 })
-df_out.to_csv(outputFilepath_timeseries)
+df_out.to_csv(outputFilepath_timeseries, index=False)
 
 kwh_cost_solar = 5*1e3/3
 kwh_cost_batt = dict_in['Battery Cost [S$/kWh]']

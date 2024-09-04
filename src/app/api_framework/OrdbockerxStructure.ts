@@ -14,7 +14,6 @@ export interface SimulationItem {
 
 export interface Ordbocker2DB {
   timestamp: Date;
-  isComputing: boolean;
   batteryEnergy: number;
   costBattery: number;
   costGrid: number;

@@ -7,28 +7,43 @@ type APIProps = {};
 const API: React.FunctionComponent<APIProps> = (props) => {
   const [data, setData] = useState<Ordbocker2DB>({
     timestamp: new Date(),
-    isComputing: false,
     batteryEnergy: 1.0,
     costBattery: 1.0,
     costGrid: 1.0,
     evaluationYears: 1.0,
   });
-  const [responseBody, setResponseBody] = useState<any>("EMPTY");
+  const [responseBody, setResponseBody] = useState<string>("EMPTY");
 
   useEffect(() => {
+    const intervalId = setInterval(async () => {
+      try {
+        const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
+        const responseAPI: Response = await fetch(BASE_API_URL + "compute", {
+          method: "GET",
+        });
+        const body: any = await responseAPI.json();
+        setResponseBody(responseAPI.ok ? JSON.stringify(body) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
+      } catch (error) {
+        console.log(error);
+      }
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    const sendingData: Ordbocker2DB = structuredClone(data);
+    sendingData.timestamp = new Date();
     (async () => {
       try {
-        const sendingData: Ordbocker2DB = structuredClone(data);
-        sendingData.isComputing = true;
         const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
         const responseAPI: Response = await fetch(BASE_API_URL + "compute", {
           method: "POST",
           body: JSON.stringify(sendingData),
         });
         const body: any = await responseAPI.json();
-        setResponseBody(responseAPI.ok ? JSON.stringify(body) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
+        console.log(responseAPI.ok ? JSON.stringify(body) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
       } catch (error) {
-        setResponseBody(error);
+        console.log(error);
       }
     })();
   }, [data]);
