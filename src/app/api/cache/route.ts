@@ -1,8 +1,8 @@
+import EnvironmentHandler from "@/app/api_handlers/EnvironmentHandler";
 import { NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
 
-const cacheDirectory: string = "public/cache";
 export async function GET(request: Request) {
   const sampleURL: URL = new URL(request.url);
   let response: ResponseGET | undefined = undefined;
@@ -10,11 +10,11 @@ export async function GET(request: Request) {
 
   if (sampleURL.searchParams.size === 1 && sampleURL.searchParams.has("cacheId")) {
     const cacheId: string | null = sampleURL.searchParams.get("cacheId");
-    if (cacheId !== null && cacheId.length > 0 && fs.existsSync(path.join(cacheDirectory, cacheId + ".txt"))) {
+    if (cacheId !== null && cacheId.length > 0 && fs.existsSync(path.join(EnvironmentHandler.general.cacheDirectory, cacheId + ".txt"))) {
       response = {
         isSuccess: true,
         feedback: [{ key: "api", messages: ["Cache retrieved."] }],
-        data: fs.readFileSync(path.join(cacheDirectory, cacheId + ".txt"), "utf-8"),
+        data: fs.readFileSync(path.join(EnvironmentHandler.general.cacheDirectory, cacheId + ".txt"), "utf-8"),
       };
       responseCode = 200;
     }
@@ -42,8 +42,8 @@ export async function POST(request: Request) {
   if (sampleURL.searchParams.size === 1 && sampleURL.searchParams.has("cacheId") && requestRAW.length > 0) {
     const cacheId: string | null = sampleURL.searchParams.get("cacheId");
     if (cacheId !== null && cacheId.length > 0) {
-      fs.mkdirSync(cacheDirectory, { recursive: true });
-      const outputPath: string = path.join(cacheDirectory, cacheId + ".txt");
+      fs.mkdirSync(EnvironmentHandler.general.cacheDirectory, { recursive: true });
+      const outputPath: string = path.join(EnvironmentHandler.general.cacheDirectory, cacheId + ".txt");
       fs.writeFileSync(outputPath, requestRAW, {
         flag: "w",
       });
@@ -69,7 +69,7 @@ export async function DELETE(request: Request) {
   const sampleURL: URL = new URL(request.url);
   let response: ResponseDELETE | undefined = undefined;
   let responseCode: number = 0;
-  fs.rmSync(cacheDirectory);
+  fs.rmSync(EnvironmentHandler.general.cacheDirectory);
   response = {
     isSuccess: true,
     feedback: [{ key: "api", messages: ["Cache cleared."] }],

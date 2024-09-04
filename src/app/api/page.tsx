@@ -1,0 +1,98 @@
+"use client";
+import React, { ChangeEventHandler, useEffect, useState } from "react";
+import { Ordbocker2DB } from "../api_framework/OrdbockerxStructure";
+
+type APIProps = {};
+
+const API: React.FunctionComponent<APIProps> = (props) => {
+  const [data, setData] = useState<Ordbocker2DB>({
+    timestamp: new Date(),
+    isComputing: false,
+    batteryEnergy: 1.0,
+    costBattery: 1.0,
+    costGrid: 1.0,
+    evaluationYears: 1.0,
+  });
+  const [responseBody, setResponseBody] = useState<any>("EMPTY");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
+        const responseAPI: Response = await fetch(BASE_API_URL + "compute", {
+          method: "POST",
+          body: JSON.stringify(data),
+        });
+        const body: any = await responseAPI.json();
+        setResponseBody(responseAPI.ok ? JSON.stringify(body.data) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
+      } catch (error) {
+        setResponseBody(error);
+      }
+    })();
+  }, [data]);
+
+  const textBoxChangeHandler: ChangeEventHandler<HTMLInputElement> = (event) => {
+    const name: string = event.currentTarget.id;
+    const value: string = event.currentTarget.value.toUpperCase();
+    setData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <div className="flex flex-col items-start space-y-4">
+      <div className="flex flex-col items-start">
+        <p className="text-sm">Battery Energy (MWh)</p>
+        <div className="w-full grid grid-rows-1 grid-cols-1">
+          <input
+            id="batteryEnergy"
+            type="text"
+            value={data.batteryEnergy}
+            onChange={textBoxChangeHandler}
+            className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col items-start">
+        <p className="text-sm">Battery Cost (S$/kWh)</p>
+        <div className="w-full grid grid-rows-1 grid-cols-1">
+          <input
+            id="costBattery"
+            type="text"
+            value={data.costBattery}
+            onChange={textBoxChangeHandler}
+            className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col items-start">
+        <p className="text-sm">Grid Electricity Cost (S$/kWh)</p>
+        <div className="w-full grid grid-rows-1 grid-cols-1">
+          <input
+            id="costGrid"
+            type="text"
+            value={data.costGrid}
+            onChange={textBoxChangeHandler}
+            className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col items-start">
+        <p className="text-sm">Evaluation (Years)</p>
+        <div className="w-full grid grid-rows-1 grid-cols-1">
+          <input
+            id="evaluationYears"
+            type="text"
+            value={data.evaluationYears}
+            onChange={textBoxChangeHandler}
+            className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col items-start">
+        <p className="text-sm">API Response</p>
+        <p className="text-sm">{responseBody}</p>
+      </div>
+    </div>
+  );
+};
+
+export default React.memo(API);
