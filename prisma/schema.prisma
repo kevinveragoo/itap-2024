@@ -7,20 +7,31 @@ datasource db {
   url      = "file:./sqlite3/itap2024.db"
 }
 
-model data {
-  createTime   DateTime  @id @default(now())
-  updateTime   DateTime  @updatedAt
-  requestTime  DateTime
-  isComputing  Boolean
-  completeTime DateTime?
+model simulation {
+  id          String    @id @default("simulation")
+  createTime  DateTime  @default(now())
+  updateTime  DateTime  @updatedAt
+  requestTime DateTime
+  isComputing Boolean
+  endTime     DateTime?
+  stdout      String    @default("")
+  stderr      String    @default("")
+  code        Int       @default(-1)
+  isClosed    Boolean   @default(false)
+}
 
+model data {
+  id               Int          @id @default(autoincrement())
   costTotal        Float
   costBattery      Float
   costGrid         Float
   solarUtilisation Float
+  timeseries       timeseries[]
 }
 
 model timeseries {
+  parent        data     @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id            Int
   timestamp     DateTime @id
   loadDemand    Float
   solarPower    Float

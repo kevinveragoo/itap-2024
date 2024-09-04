@@ -18,13 +18,15 @@ const API: React.FunctionComponent<APIProps> = (props) => {
   useEffect(() => {
     (async () => {
       try {
+        const sendingData: Ordbocker2DB = structuredClone(data);
+        sendingData.isComputing = true;
         const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
         const responseAPI: Response = await fetch(BASE_API_URL + "compute", {
           method: "POST",
-          body: JSON.stringify(data),
+          body: JSON.stringify(sendingData),
         });
         const body: any = await responseAPI.json();
-        setResponseBody(responseAPI.ok ? JSON.stringify(body.data) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
+        setResponseBody(responseAPI.ok ? JSON.stringify(body) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
       } catch (error) {
         setResponseBody(error);
       }

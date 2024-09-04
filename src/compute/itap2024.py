@@ -1,15 +1,13 @@
+import json
+import os
+import pyecm
+import pyocv
+import sys
+import scipy.integrate as spint
+import scipy.interpolate as spintp
 import numpy as np
 import pandas as pd
-
-import matplotlib.pyplot as plt
-plt.rcParams['figure.dpi'] = 72
-
-import scipy.interpolate as spintp
-import scipy.integrate as spint
-
-import sys, os, json
-
-import pyocv, pyecm
+import pathlib
 
 dict_in = {
     'Battery Energy [MWh]': float(sys.argv[1]),
@@ -17,18 +15,20 @@ dict_in = {
     'Grid Electricity Cost [S$/kWh]': float(sys.argv[3]),
     'Number of Years for Cost Evaluation [yr]': int(sys.argv[4]),
 }
+inputFilepath_solar = pathlib.Path(sys.argv[5]).resolve()
+inputFilepath_load = pathlib.Path(sys.argv[6]).resolve()
+outputFilepath_cost = pathlib.Path(sys.argv[7]).resolve()
+outputFilepath_timeseries = pathlib.Path(sys.argv[8]).resolve()
 
-solar_path = os.path.join('data-misc', 'itap2024', '20240601-IGS-Generation-Profile.csv')
 df = pd.read_csv(
-    solar_path, header=0, usecols=['Period', 'Solar Energy [kWh]'],
+    inputFilepath_solar, header=0, usecols=['Period', 'Solar Energy [kWh]'],
 )
 df['Time [h]'] = df['Period']*0.5 - 0.25
 df['Solar Power [W]'] = df['Solar Energy [kWh]']/0.5*1e3
 del df['Period'], df['Solar Energy [kWh]']
 df_s = df
 
-load_path = os.path.join('data-misc', 'itap2024', 'SRLP 2024.xlsx')
-with pd.ExcelFile(load_path) as file:
+with pd.ExcelFile(inputFilepath_load) as file:
     df = pd.read_excel(file, sheet_name='Sheet1', header=0)
 
 df.rename(columns={2024: '2024'}, inplace=True)
@@ -106,8 +106,7 @@ df_out = pd.DataFrame({
     'Cell Voltage [V]': sol.U,
     'State of Charge [%]': z*100,
 })
-outpath = os.path.join('data-misc', 'itap2024', 'out-time-series.csv')
-df_out.to_csv(outpath)
+df_out.to_csv(outputFilepath_timeseries)
 
 kwh_cost_solar = 5*1e3/3
 kwh_cost_batt = dict_in['Battery Cost [S$/kWh]']
@@ -123,6 +122,5 @@ dict_out = {
     'Yearly Grid Electricity Cost [S$]': round(kwh_cost_grid*(buy/1e3)*365),
     'Solar Utilization [%]': (1 - (waste/1e3)/kwh_solar)*100,
 }
-with open(os.path.join('data-misc', 'itap2024', 'out-cost.json'), 'wt') as file:
+with open(outputFilepath_cost, 'wt') as file:
     json.dump(dict_out, file)
-    

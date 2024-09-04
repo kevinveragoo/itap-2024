@@ -1,5 +1,17 @@
 import { Boundary } from "@/app/api_framework/Numerics";
 
+export interface SimulationItem {
+  id: string;
+  createTime: Date;
+  updateTime: Date;
+  requestTime: Date;
+  isComputing: boolean;
+  endTime: Date | null;
+  stdout: string;
+  stderr: string;
+  code: number;
+}
+
 export interface Ordbocker2DB {
   timestamp: Date;
   isComputing: boolean;
@@ -10,18 +22,15 @@ export interface Ordbocker2DB {
 }
 
 export interface Ordbocker4DB {
-  data: Ordbocker4DB_Data;
-  charts: Ordbocker4DB_Chart[];
-}
-
-export interface Ordbocker4DB_Data {
+  id: number;
   costTotal: number;
   costBattery: number;
   costGrid: number;
   solarUtilisation: number;
+  timeseries: Ordbocker4DB_ChartItem[];
 }
 
-export interface Ordbocker4DB_Chart {
+export interface Ordbocker4DB_ChartItem {
   timestamp: Date;
   loadDemand: number; // MW
   solarPower: number; // MW

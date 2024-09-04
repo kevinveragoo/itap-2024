@@ -1,7 +1,11 @@
 import { Boundary, BoundType, NumberRange, Numerical } from "@/app/api_framework/Numerics";
-import { Ordbocker2DB, Ordbocker4DB, Ordbocker_Attribute, Ordbocker_Attribute_Item, Ordbocker_Verified } from "@/app/api_framework/OrdbockerxStructure";
+import { SimulationItem, Ordbocker2DB, Ordbocker4DB, Ordbocker_Attribute, Ordbocker_Attribute_Item, Ordbocker_Verified } from "@/app/api_framework/OrdbockerxStructure";
+import prisma from "@/app/api_framework/PrismaClient";
+import EnvironmentHandler from "@/app/api_handlers/EnvironmentHandler";
+import PrismaHandler from "@/app/api_handlers/PrismaHandler";
 import { NextResponse } from "next/server";
 import fs from "node:fs";
+import child_process from "node:child_process";
 import path from "node:path";
 
 const attribute_input: Ordbocker_Attribute = {
@@ -17,7 +21,6 @@ const attribute_input: Ordbocker_Attribute = {
 };
 
 export async function POST(request: Request) {
-  const sampleURL: URL = new URL(request.url);
   let response: ResponsePOST | undefined = undefined;
   let responseCode: number = 0;
 
@@ -39,21 +42,46 @@ export async function POST(request: Request) {
       };
       responseCode = 403;
     } else {
-      if (input.isComputing) {
+      let prismaResponse: any[] = [];
+      await prisma.$connect();
+      try {
+        prismaResponse = await prisma.$transaction([
+          prisma.data.findMany({
+            include: {
+              timeseries: true,
+            },
+          }),
+          prisma.simulation.findFirst({
+            where: {
+              id: "simulation",
+            },
+          }),
+        ]);
+      } catch (e) {
+        console.log(e);
       }
-      const output: Ordbocker4DB = {
-        data: {
-          costTotal: 1.0,
-          costBattery: 2.0,
-          costGrid: 3.0,
-          solarUtilisation: 4.0,
-        },
-        charts: [],
-      };
-      response = {
-        data: output,
-        feedback: [{ key: "api", messages: ["Request fulfilled."] }],
-      };
+      await prisma.$disconnect();
+
+      const data: Ordbocker4DB[] = prismaResponse[0] as Ordbocker4DB[];
+      const status: SimulationItem | null = prismaResponse[1] as SimulationItem | null;
+      console.log(status);
+
+      if (status === null || (!status.isComputing && input.isComputing)) {
+        simulate(input, status);
+      }
+
+      if (data.length === 0) {
+        response = {
+          isSuccess: false,
+          feedback: [{ key: "api", messages: ["Simulation started."] }],
+        };
+      } else {
+        response = {
+          isSuccess: false,
+          data: data[data.length - 1],
+          feedback: [{ key: "api", messages: ["Found most recent results."] }],
+        };
+      }
       responseCode = 200;
     }
   }
@@ -125,6 +153,102 @@ function verifyinput(input: any, attribute: Ordbocker_Attribute, key: string = "
     }
   }
   return output;
+}
+
+async function simulate(input: Ordbocker2DB, status: SimulationItem | null) {
+  const newStatus: SimulationItem = await (status === null
+    ? prisma.simulation.create({
+        data: {
+          isComputing: true,
+          requestTime: new Date(),
+        },
+      })
+    : prisma.simulation.update({
+        where: {
+          id: status.id,
+        },
+        data: {
+          isComputing: true,
+          requestTime: new Date(),
+        },
+      }));
+
+  const os = require("node:os");
+  const platformOS: string = os.platform();
+
+  let header: string = "";
+  let CLI: string = "";
+  switch (platformOS) {
+    case "darwin":
+      header = "python3";
+      CLI = "which";
+      break;
+    case "linux":
+      header = "python3";
+      CLI = "which";
+      break;
+    case "win32":
+      header = "python";
+      CLI = "where";
+      break;
+  }
+  const args: string[] = [
+    EnvironmentHandler.simulation.powerflow_scriptPath,
+    String(input.batteryEnergy),
+    String(input.costBattery),
+    String(input.costGrid),
+    String(input.evaluationYears),
+    path.join(EnvironmentHandler.simulation.profileDirectory, "20240601-IGS-Generation-Profile.csv"),
+    path.join(EnvironmentHandler.simulation.profileDirectory, "SRLP 2024.xlsx"),
+    path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost),
+    path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries),
+  ];
+  fs.mkdirSync(EnvironmentHandler.simulation.outputDirectory, { recursive: true });
+
+  console.log(header);
+  console.log(args);
+
+  const spawnProcess = child_process.spawn(header, args);
+  spawnProcess.stderr.on("data", (data: any) => {
+    PrismaHandler.enqueueWriteRequest(
+      prisma.simulation.update({
+        where: {
+          id: newStatus.id,
+        },
+        data: {
+          stderr: String(data),
+          endTime: new Date(),
+          isComputing: false,
+        },
+      })
+    );
+  });
+  spawnProcess.stdout.on("data", (data: any) => {
+    PrismaHandler.enqueueWriteRequest(
+      prisma.simulation.update({
+        where: {
+          id: newStatus.id,
+        },
+        data: {
+          stdout: String(data),
+        },
+      })
+    );
+  });
+  spawnProcess.on("close", (code: number) => {
+    PrismaHandler.enqueueWriteRequest(
+      prisma.simulation.update({
+        where: {
+          id: newStatus.id,
+        },
+        data: {
+          isClosed: true,
+          endTime: new Date(),
+          code: code,
+        },
+      })
+    );
+  });
 }
 
 type ResponsePOST = {
