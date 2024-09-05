@@ -4,13 +4,40 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./sqlite3/gpat.db"
+  url      = "file:./sqlite3/itap2024.db"
 }
 
-model usagelog {
-  logId        String   @id @default(uuid())
-  logTime      DateTime @default(now())
-  endPoint     String
-  action       String
-  responseCode Int
+model simulation {
+  id          String    @id @default("simulation")
+  createTime  DateTime  @default(now())
+  updateTime  DateTime  @updatedAt
+  requestTime DateTime
+  isComputing Boolean
+  endTime     DateTime?
+  stdout      String    @default("")
+  stderr      String    @default("")
+  code        Int       @default(-1)
+  isClosed    Boolean   @default(false)
+}
+
+model data {
+  id               Int          @id @default(autoincrement())
+  costTotal        Float
+  costBattery      Float
+  costGrid         Float
+  solarUtilisation Float
+  timeseries       timeseries[]
+}
+
+model timeseries {
+  parent        data     @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id            Int
+  timestamp     DateTime @id
+  loadDemand    Float
+  solarPower    Float
+  solarUtilised Float
+  gridPower     Float
+  chargePower   Float
+  cellVoltage   Float
+  SOC           Float
 }

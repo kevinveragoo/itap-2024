@@ -37,5 +37,6 @@ next-env.d.ts
 
 prisma/migrations/
 prisma/sqlite3/
+src/compute/__pycache__/
 public/tmp
 public/cache
