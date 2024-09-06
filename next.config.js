@@ -2,7 +2,7 @@
 const nextConfig = {
     reactStrictMode: false,
     experimental: {
-      instrumentationHook: false,
+      instrumentationHook: true,
     },
   };
   

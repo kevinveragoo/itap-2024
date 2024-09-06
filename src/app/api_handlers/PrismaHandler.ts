@@ -1,4 +1,5 @@
 import prisma from "@/app/api_framework/PrismaClient";
+import { Ordbocker4DB, SimulationItem } from "@/app/api_framework/OrdbockerxStructure";
 
 class PrismaHandler {
   private static instance: PrismaHandler;
@@ -44,6 +45,44 @@ class PrismaHandler {
       }
       this.processQueue();
     }
+  }
+
+  async getData(isInclude: boolean): Promise<Ordbocker4DB | null> {
+    await prisma.$connect();
+    const data: Ordbocker4DB[] = await prisma.data.findMany({
+      include: {
+        timeseries: isInclude,
+      },
+    });
+    if (data.length > 1) {
+      for (let i = 0; i < data.length - 1; i++) {
+        this.enqueueWriteRequest(
+          prisma.data.delete({
+            where: { id: data[i].id },
+          })
+        );
+      }
+    }
+    await prisma.$disconnect();
+    return data.length === 0 ? null : data[data.length - 1];
+  }
+
+  async POST_DataVerifierContent(): Promise<{ data: Ordbocker4DB[]; status: SimulationItem | null }> {
+    await prisma.$connect();
+    const transaction: any[] = await prisma.$transaction([
+      prisma.data.findMany({
+        include: {
+          timeseries: true,
+        },
+      }),
+      prisma.simulation.findFirst({
+        where: {
+          id: "simulation",
+        },
+      }),
+    ]);
+    await prisma.$disconnect();
+    return { data: transaction[0] as Ordbocker4DB[], status: transaction[1] as SimulationItem | null };
   }
 }
 
