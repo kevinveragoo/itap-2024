@@ -32,7 +32,7 @@ model data {
 model timeseries {
   parent        data     @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   id            Int
-  timestamp     DateTime @id
+  timestamp     DateTime
   loadDemand    Float
   solarPower    Float
   solarUtilised Float
@@ -40,4 +40,6 @@ model timeseries {
   chargePower   Float
   cellVoltage   Float
   SOC           Float
+
+  @@unique([id, timestamp])
 }

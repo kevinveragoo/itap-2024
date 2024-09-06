@@ -2,10 +2,15 @@
   "name": "itap-2024",
   "version": "0.1.0",
   "private": true,
+<<<<<<< HEAD
 "scripts": {
     "dev": "next dev",
+=======
+  "scripts": {
+    "dev": "next dev -p 3001",
+>>>>>>> f5bdd487e70c499094afe7ef3986c1c27bca1b00
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3001",
     "lint": "next lint"
   },
   "dependencies": {
