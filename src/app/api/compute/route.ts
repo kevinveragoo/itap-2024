@@ -36,9 +36,8 @@ export async function GET(request: Request) {
           { status: 200 }
         );
       } else {
-        const DateClock = new Date(Number(sampleURL.searchParams.get("timestamp")));
-        data.timeseries.filter((x: Ordbocker4DB_ChartItem) => {
-          console.log(String(x.timestamp) + " */* " + String(DateClock) + " */* " + String(x.timestamp <= DateClock));
+        const DateClock = new Date(DateTime);
+        data.timeseries = data.timeseries.filter((x: Ordbocker4DB_ChartItem) => {
           return x.timestamp <= DateClock;
         });
         return NextResponse.json(
@@ -62,6 +61,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const sampleURL: URL = new URL(request.url);
   let requestJSON: any | undefined = undefined;
   try {
     requestJSON = await request.json();
@@ -82,37 +82,36 @@ export async function POST(request: Request) {
       );
     } else {
       const prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null } = await PrismaHandler.POST_DataVerifierContent();
-      if (prepInfo.status === null || !prepInfo.status.isComputing) {
-        const isSimulationSync: boolean = true;
-        const spawnInfo: { status: SimulationItem; header: string; args: string[] } | undefined = await simulation_prep(input, prepInfo);
+      const spawnInfo: { status: SimulationItem; header: string; args: string[] } | undefined = await simulation_prep(input, prepInfo);
+      const isSimulationSync: boolean = sampleURL.searchParams.has("sync") ? sampleURL.searchParams.get("sync") === "1" : true;
 
-        if (spawnInfo === undefined) {
-          return NextResponse.json(
-            {
-              isSuccess: true,
-              feedback: [{ key: "api", messages: ["Python is missing."] }],
-            },
-            { status: 403 }
-          );
-        } else if (isSimulationSync) {
-          simulate_sync(spawnInfo);
-          return NextResponse.json(
-            {
-              isSuccess: true,
-              feedback: [{ key: "api", messages: ["Simulation completed."] }],
-            },
-            { status: 200 }
-          );
-        } else {
-          simulate_async(spawnInfo);
-          return NextResponse.json(
-            {
-              isSuccess: true,
-              feedback: [{ key: "api", messages: ["Simulation started."] }],
-            },
-            { status: 200 }
-          );
-        }
+      if (spawnInfo === undefined) {
+        return NextResponse.json(
+          {
+            isSuccess: true,
+            feedback: [{ key: "api", messages: ["Python is missing."] }],
+          },
+          { status: 403 }
+        );
+      } else if (isSimulationSync) {
+        const result: Ordbocker4DB | null = await simulate_sync(spawnInfo);
+        return NextResponse.json(
+          {
+            isSuccess: result !== null,
+            data: result ?? undefined,
+            feedback: [{ key: "api", messages: [result === null ? "No result found." : "Simulation completed."] }],
+          },
+          { status: 200 }
+        );
+      } else if (prepInfo.status === null || !prepInfo.status.isComputing) {
+        simulate_async(spawnInfo);
+        return NextResponse.json(
+          {
+            isSuccess: true,
+            feedback: [{ key: "api", messages: ["Simulation started."] }],
+          },
+          { status: 200 }
+        );
       } else {
         return NextResponse.json(
           {
@@ -193,8 +192,7 @@ async function simulation_prep(
   }
 }
 
-async function simulate_sync(spawnInfo: { status: SimulationItem; header: string; args: string[] }) {
-  console.log(spawnInfo.args);
+async function simulate_sync(spawnInfo: { status: SimulationItem; header: string; args: string[] }): Promise<Ordbocker4DB | null> {
   child_process.execSync(
     spawnInfo.header +
       " " +
@@ -215,10 +213,8 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
   const timeseries: Ordbocker4DB_ChartItem[] = (
     await csv2json().fromString(String(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries))))
   ).map((x: { [key: string]: any }) => {
-    standardDate.setSeconds(Number(x["Time [h]"]) * 60 * 60);
-    console.log(standardDate);
     return {
-      timestamp: standardDate,
+      timestamp: new Date(standardDate.getTime() + Number(x["Time [h]"]) * 60 * 60 * 1000),
       loadDemand: Number(x["Load Demand [MW]"]),
       solarPower: Number(x["Solar Power [MW]"]),
       solarUtilised: Number(x["Solar Utilized [MW]"]),
@@ -230,7 +226,7 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
   });
 
   await prisma.$connect();
-  await prisma.$transaction([
+  const response = await prisma.$transaction([
     prisma.data.create({
       data: {
         costTotal: computedCost["Yearly Power Cost [S$]"],
@@ -255,10 +251,10 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
     }),
   ]);
   await prisma.$disconnect();
+  return response[0] as Ordbocker4DB | null;
 }
 
 async function simulate_async(spawnInfo: { status: SimulationItem; header: string; args: string[] }) {
-  console.log(spawnInfo.args);
   const spawnProcess = child_process.spawn(spawnInfo.header, spawnInfo.args);
   spawnProcess.stderr.on("data", (data: any) => {
     PrismaHandler.enqueueWriteRequest(
@@ -287,12 +283,18 @@ async function simulate_async(spawnInfo: { status: SimulationItem; header: strin
     );
   });
   spawnProcess.on("close", async (code: number) => {
+    const standardDate: Date = new Date();
+    standardDate.setHours(0);
+    standardDate.setMinutes(0);
+    standardDate.setSeconds(0);
+    standardDate.setMilliseconds(0);
+
     const computedCost: any = JSON.parse(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost), "utf-8"));
     const timeseries: Ordbocker4DB_ChartItem[] = (
       await csv2json().fromString(String(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries))))
     ).map((x: { [key: string]: any }) => {
       return {
-        timestamp: new Date(2024, 9, 1, 0, 0, Number(x["Time [h]"]) * 60 * 60),
+        timestamp: new Date(standardDate.getTime() + Number(x["Time [h]"]) * 60 * 60 * 1000),
         loadDemand: Number(x["Load Demand [MW]"]),
         solarPower: Number(x["Solar Power [MW]"]),
         solarUtilised: Number(x["Solar Utilized [MW]"]),
@@ -303,7 +305,6 @@ async function simulate_async(spawnInfo: { status: SimulationItem; header: strin
       };
     });
 
-    console.log(timeseries);
     PrismaHandler.enqueueWriteRequest(
       prisma.data.create({
         data: {
