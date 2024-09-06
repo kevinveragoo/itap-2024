@@ -18,7 +18,7 @@ const API: React.FunctionComponent<APIProps> = (props) => {
     const intervalId = setInterval(async () => {
       try {
         const timestamp = new Date();
-        const BASE_API_URL: string = "http://127.0.0.1:3001/api/";
+        const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
         const responseAPI: Response = await fetch(BASE_API_URL + "compute?timestamp=" + String(timestamp.getTime()), {
           method: "GET",
         });
@@ -36,7 +36,7 @@ const API: React.FunctionComponent<APIProps> = (props) => {
     sendingData.timestamp = new Date();
     (async () => {
       try {
-        const BASE_API_URL: string = "http://127.0.0.1:3001/api/";
+        const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
         const responseAPI: Response = await fetch(BASE_API_URL + "compute", {
           method: "POST",
           body: JSON.stringify(sendingData),
