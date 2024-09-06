@@ -22,40 +22,51 @@ const attribute_input: Ordbocker_Attribute = {
   ],
 };
 export async function GET(request: Request) {
-  await prisma.$connect();
-  const data: Ordbocker4DB[] = await prisma.data.findMany({
-    include: {
-      timeseries: true,
-    },
-  });
-  await prisma.$disconnect();
-  if (data.length === 0) {
-    return NextResponse.json(
-      {
-        isSuccess: false,
-        feedback: [{ key: "api", messages: ["No result found."] }],
-      },
-      { status: 200 }
-    );
-  } else {
-    return NextResponse.json(
-      {
-        isSuccess: true,
-        data: data[data.length - 1],
-        feedback: [{ key: "api", messages: ["Found most recent results."] }],
-      },
-      { status: 200 }
-    );
+  const sampleURL: URL = new URL(request.url);
+  if (sampleURL.searchParams.has("timestamp")) {
+    const DateTime = Number(sampleURL.searchParams.get("timestamp"));
+    if (!isNaN(DateTime)) {
+      const data: Ordbocker4DB | null = await PrismaHandler.getData(true);
+      if (data === null) {
+        return NextResponse.json(
+          {
+            isSuccess: false,
+            feedback: [{ key: "api", messages: ["No result found."] }],
+          },
+          { status: 200 }
+        );
+      } else {
+        const DateClock = new Date(DateTime);
+        data.timeseries = data.timeseries.filter((x: Ordbocker4DB_ChartItem) => {
+          return x.timestamp <= DateClock;
+        });
+        return NextResponse.json(
+          {
+            isSuccess: true,
+            data: data,
+            feedback: [{ key: "api", messages: ["Result found."] }],
+          },
+          { status: 200 }
+        );
+      }
+    }
   }
+  return NextResponse.json(
+    {
+      isSuccess: false,
+      feedback: [{ key: "api", messages: ["Invalid request."] }],
+    },
+    { status: 400 }
+  );
 }
 
 export async function POST(request: Request) {
+  const sampleURL: URL = new URL(request.url);
   let requestJSON: any | undefined = undefined;
   try {
     requestJSON = await request.json();
   } catch (err: any) {}
 
-  //to be changed
   if (requestJSON !== undefined && Object.keys(requestJSON).length > 0) {
     const input: Ordbocker2DB = requestJSON as Ordbocker2DB;
     const input_verified: Ordbocker_Verified = verifyinput(input, attribute_input);
@@ -70,26 +81,30 @@ export async function POST(request: Request) {
         { status: 403 }
       );
     } else {
-      await prisma.$connect();
-      const transaction: any[] = await prisma.$transaction([
-        prisma.data.findMany({
-          include: {
-            timeseries: true,
-          },
-        }),
-        prisma.simulation.findFirst({
-          where: {
-            id: "simulation",
-          },
-        }),
-      ]);
-      await prisma.$disconnect();
+      const prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null } = await PrismaHandler.POST_DataVerifierContent();
+      const spawnInfo: { status: SimulationItem; header: string; args: string[] } | undefined = await simulation_prep(input, prepInfo);
+      const isSimulationSync: boolean = sampleURL.searchParams.has("sync") ? sampleURL.searchParams.get("sync") === "1" : true;
 
-      const data: Ordbocker4DB[] = transaction[0] as Ordbocker4DB[];
-      const status: SimulationItem | null = transaction[1] as SimulationItem | null;
-
-      if (status === null || !status.isComputing) {
-        simulate(input, data, status);
+      if (spawnInfo === undefined) {
+        return NextResponse.json(
+          {
+            isSuccess: true,
+            feedback: [{ key: "api", messages: ["Python is missing."] }],
+          },
+          { status: 403 }
+        );
+      } else if (isSimulationSync) {
+        const result: Ordbocker4DB | null = await simulate_sync(spawnInfo);
+        return NextResponse.json(
+          {
+            isSuccess: result !== null,
+            data: result ?? undefined,
+            feedback: [{ key: "api", messages: [result === null ? "No result found." : "Simulation completed."] }],
+          },
+          { status: 200 }
+        );
+      } else if (prepInfo.status === null || !prepInfo.status.isComputing) {
+        simulate_async(spawnInfo);
         return NextResponse.json(
           {
             isSuccess: true,
@@ -110,30 +125,10 @@ export async function POST(request: Request) {
   }
 }
 
-async function simulate(input: Ordbocker2DB, data: Ordbocker4DB[], status: SimulationItem | null) {
-  const newStatus: SimulationItem = await (status === null
-    ? prisma.simulation.create({
-        data: {
-          isComputing: true,
-          requestTime: new Date(),
-          stderr: "",
-          stdout: "",
-          isClosed: false,
-        },
-      })
-    : prisma.simulation.update({
-        where: {
-          id: status.id,
-        },
-        data: {
-          isComputing: true,
-          requestTime: new Date(),
-          stderr: "",
-          stdout: "",
-          isClosed: false,
-        },
-      }));
-
+async function simulation_prep(
+  input: Ordbocker2DB,
+  prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null }
+): Promise<{ status: SimulationItem; header: string; args: string[] } | undefined> {
   const os = require("node:os");
   const platformOS: string = os.platform();
 
@@ -153,26 +148,119 @@ async function simulate(input: Ordbocker2DB, data: Ordbocker4DB[], status: Simul
       CLI = "where";
       break;
   }
-  const args: string[] = [
-    EnvironmentHandler.simulation.powerflow_scriptPath,
-    String(input.batteryEnergy),
-    String(input.costBattery),
-    String(input.costGrid),
-    String(input.evaluationYears),
-    path.join(EnvironmentHandler.simulation.profileDirectory, "20240601-IGS-Generation-Profile.csv"),
-    path.join(EnvironmentHandler.simulation.profileDirectory, "SRLP 2024.xlsx"),
-    path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost),
-    path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries),
-  ];
-  fs.mkdirSync(EnvironmentHandler.simulation.outputDirectory, { recursive: true });
-  console.log(args);
 
-  const spawnProcess = child_process.spawn(header, args);
+  if (String(child_process.execSync(CLI + " " + header)) !== "INFO: Could not find files for the given pattern(s).") {
+    fs.mkdirSync(EnvironmentHandler.simulation.outputDirectory, { recursive: true });
+    return {
+      status: await (prepInfo.status === null
+        ? prisma.simulation.create({
+            data: {
+              isComputing: true,
+              requestTime: new Date(),
+              stderr: "",
+              stdout: "",
+              isClosed: false,
+            },
+          })
+        : prisma.simulation.update({
+            where: {
+              id: prepInfo.status.id,
+            },
+            data: {
+              isComputing: true,
+              requestTime: new Date(),
+              stderr: "",
+              stdout: "",
+              isClosed: false,
+            },
+          })),
+      header: header,
+      args: [
+        EnvironmentHandler.simulation.powerflow_scriptPath,
+        String(input.batteryEnergy),
+        String(input.costBattery),
+        String(input.costGrid),
+        String(input.evaluationYears),
+        path.join(EnvironmentHandler.simulation.profileDirectory, "20240601-IGS-Generation-Profile.csv"),
+        path.join(EnvironmentHandler.simulation.profileDirectory, "SRLP 2024.xlsx"),
+        path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost),
+        path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries),
+      ],
+    };
+  } else {
+    return undefined;
+  }
+}
+
+async function simulate_sync(spawnInfo: { status: SimulationItem; header: string; args: string[] }): Promise<Ordbocker4DB | null> {
+  child_process.execSync(
+    spawnInfo.header +
+      " " +
+      spawnInfo.args
+        .map((x: string) => {
+          return '"' + x + '"';
+        })
+        .join(" ")
+  );
+
+  const standardDate: Date = new Date();
+  standardDate.setHours(0);
+  standardDate.setMinutes(0);
+  standardDate.setSeconds(0);
+  standardDate.setMilliseconds(0);
+
+  const computedCost: any = JSON.parse(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost), "utf-8"));
+  const timeseries: Ordbocker4DB_ChartItem[] = (
+    await csv2json().fromString(String(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries))))
+  ).map((x: { [key: string]: any }) => {
+    return {
+      timestamp: new Date(standardDate.getTime() + Number(x["Time [h]"]) * 60 * 60 * 1000),
+      loadDemand: Number(x["Load Demand [MW]"]),
+      solarPower: Number(x["Solar Power [MW]"]),
+      solarUtilised: Number(x["Solar Utilized [MW]"]),
+      gridPower: Number(x["Grid Power [MW]"]),
+      chargePower: Number(x["Charge Power [MW]"]),
+      cellVoltage: Number(x["Cell Voltage [V]"]),
+      SOC: Number(x["State of Charge [%]"]),
+    };
+  });
+
+  await prisma.$connect();
+  const response = await prisma.$transaction([
+    prisma.data.create({
+      data: {
+        costTotal: computedCost["Yearly Power Cost [S$]"],
+        costBattery: computedCost["One-Off Battery Cost [S$]"],
+        costGrid: computedCost["Yearly Grid Electricity Cost [S$]"],
+        solarUtilisation: computedCost["Solar Utilization [%]"],
+        timeseries: {
+          create: timeseries,
+        },
+      },
+    }),
+    prisma.simulation.update({
+      where: {
+        id: spawnInfo.status.id,
+      },
+      data: {
+        isComputing: false,
+        isClosed: true,
+        endTime: new Date(),
+        code: 999,
+      },
+    }),
+  ]);
+  await prisma.$disconnect();
+  return response[0] as Ordbocker4DB | null;
+}
+
+async function simulate_async(spawnInfo: { status: SimulationItem; header: string; args: string[] }) {
+  const spawnProcess = child_process.spawn(spawnInfo.header, spawnInfo.args);
   spawnProcess.stderr.on("data", (data: any) => {
     PrismaHandler.enqueueWriteRequest(
       prisma.simulation.update({
         where: {
-          id: newStatus.id,
+          id: spawnInfo.status.id,
         },
         data: {
           stderr: String(data),
@@ -186,7 +274,7 @@ async function simulate(input: Ordbocker2DB, data: Ordbocker4DB[], status: Simul
     PrismaHandler.enqueueWriteRequest(
       prisma.simulation.update({
         where: {
-          id: newStatus.id,
+          id: spawnInfo.status.id,
         },
         data: {
           stdout: String(data),
@@ -195,9 +283,27 @@ async function simulate(input: Ordbocker2DB, data: Ordbocker4DB[], status: Simul
     );
   });
   spawnProcess.on("close", async (code: number) => {
-    const timeseries: Ordbocker4DB_ChartItem[] = [];
-    (await csv2json().fromString(String(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries))))).forEach((x: any) => {});
+    const standardDate: Date = new Date();
+    standardDate.setHours(0);
+    standardDate.setMinutes(0);
+    standardDate.setSeconds(0);
+    standardDate.setMilliseconds(0);
+
     const computedCost: any = JSON.parse(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost), "utf-8"));
+    const timeseries: Ordbocker4DB_ChartItem[] = (
+      await csv2json().fromString(String(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries))))
+    ).map((x: { [key: string]: any }) => {
+      return {
+        timestamp: new Date(standardDate.getTime() + Number(x["Time [h]"]) * 60 * 60 * 1000),
+        loadDemand: Number(x["Load Demand [MW]"]),
+        solarPower: Number(x["Solar Power [MW]"]),
+        solarUtilised: Number(x["Solar Utilized [MW]"]),
+        gridPower: Number(x["Grid Power [MW]"]),
+        chargePower: Number(x["Charge Power [MW]"]),
+        cellVoltage: Number(x["Cell Voltage [V]"]),
+        SOC: Number(x["State of Charge [%]"]),
+      };
+    });
 
     PrismaHandler.enqueueWriteRequest(
       prisma.data.create({
@@ -213,7 +319,7 @@ async function simulate(input: Ordbocker2DB, data: Ordbocker4DB[], status: Simul
       }),
       prisma.simulation.update({
         where: {
-          id: newStatus.id,
+          id: spawnInfo.status.id,
         },
         data: {
           isComputing: false,
@@ -225,14 +331,3 @@ async function simulate(input: Ordbocker2DB, data: Ordbocker4DB[], status: Simul
     );
   });
 }
-/*
-  'Yearly Power Cost [S$]': 111111000,
-  'One-Off Battery Cost [S$]': 111111000,
-  'Yearly Grid Electricity Cost [S$]': 0,
-  'Solar Utilization [%]': 99.99999425712356
-*/
-type ResponsePOST = {
-  isSuccess?: boolean;
-  data?: Ordbocker4DB;
-  feedback: { key: string; messages: string[] }[];
-};
