@@ -1,52 +1,43 @@
-
 .battery {
   position: relative;
   margin: 0 auto;
   margin-top: 20%;
   width: 120px;
-  border: 10px solid rgba(0, 255, 255, .25);;
+  border: 10px solid rgba(0, 255, 255, 0.25);
   height: 300px;
   border-radius: 15px;
 }
 
 .battery:before {
-  content: "";
+  content: '';
   position: absolute;
   bottom: 6px;
   left: 6px;
   width: 88px;
   background-color: cyan;
   border-radius: 5px;
-  animation: full 5s linear infinite;
-  /* height: 25%; */
+  animation: full 5s linear;
+  height: var(--new-battery-soc);
+  /* animation: 5s linear; */
 }
 
 .battery:after {
-  content: "";
+  content: '';
   position: absolute;
   right: 25px;
   top: -30px;
   width: 50px;
   height: 15px;
-  background-color: rgba(0, 255, 255, .25);
+  background-color: rgba(0, 255, 255, 0.25);
   border-top-right-radius: 90px;
   border-top-left-radius: 90px;
 }
 
 @keyframes full {
   0% {
-    height: 0%;
-  }
-  25% {
-    height: 24%;
-  }
-  50% {
-    height: 48%;
-  }
-  75% {
-    height: 72%;
+    height: var(--old-battery-soc);
   }
   100% {
-    height: 96%;
+    height: var(--new-battery-soc);
   }
 }

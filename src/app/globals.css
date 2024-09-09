@@ -13,6 +13,16 @@
     --foreground-rgb: 255, 255, 255;
     --background-start-rgb: 0, 0, 0;
     --background-end-rgb: 0, 0, 0;
+    --new-battery-soc: '1%';
+    --old-battery-soc: '0%';
+  }
+}
+
+@layer components {
+  .sidebar-icon {
+    @apply relative flex items-center justify-center p-4 w-5/6 h-full mt-2 mb-2 mx-auto bg-itapGray-600 text-cyan-600 rounded-xl
+     hover:bg-cyan-600 hover:text-white hover:rounded-2xl
+     transition-all duration-300 ease-linear;
   }
 }
 

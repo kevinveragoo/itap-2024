@@ -1,0 +1,75 @@
+'use client';
+import { Slider } from '@/components/ui/slider';
+import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
+import { FaApple } from 'react-icons/fa6';
+import { useGlobalContext } from '../context_store/global_context';
+
+type SideBarProps = {};
+
+const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
+  const { batteryCost, setBatteryCost } = useGlobalContext();
+  const { batteryEnergy, setBatteryEnergy } = useGlobalContext();
+  const { electricalCost, setElectricalCost } = useGlobalContext();
+
+  return (
+    <div className='fixed top-0 left-0 h-screen w-96 flex flex-col bg-itapGray-200 text-itapGray-800 dark:bg-itapGray-800 dark:text-itapGray-200 shadow-lg'>
+      <div className='flex flex-col gap-y-10 my-auto'>
+        <SideBarItem>
+          <ASTAR className="w-24 h-24"></ASTAR>
+        </SideBarItem>
+        <SideBarItem value={batteryEnergy} setValue={setBatteryEnergy}>
+          Battery Energy (MWh)
+        </SideBarItem>
+        <SideBarItem value={batteryCost} setValue={setBatteryCost}>
+          Battery Cost (S$/kWh)
+        </SideBarItem>
+        <SideBarItem value={electricalCost} setValue={setElectricalCost}>
+          Grid Electricity Cost (S$/kWh)
+        </SideBarItem>
+      </div>
+    </div>
+  );
+};
+
+type SideBarItemProps = {
+  value?: number;
+  setValue?: (newValue: number) => void;
+  children: React.ReactNode;
+};
+
+const SideBarItem: React.FunctionComponent<SideBarItemProps> = (props) => {
+  return (
+    <div className='sidebar-icon flex flex-col gap-y-4'>
+      {!props.value && <div>{props.children}</div>}
+      {props.value && (
+        <>
+          <div className='text-6xl'>
+            <span>{props.value.toString()}</span>
+          </div>
+          <div className='text-xl'>
+            <span>{props.children}</span>
+          </div>
+        </>
+      )}
+      {props.value && (
+        <Slider
+          defaultValue={[props.value]}
+          max={100}
+          min={1}
+          step={1}
+          onValueChange={(newValue) => {
+            props.setValue?.(newValue[0]);
+          }}></Slider>
+      )}
+    </div>
+  );
+};
+
+const ASTAR = (props: any) => (
+  <svg xmlns='http://www.w3.org/2000/svg' width={765.333} height={556} fill="#FFFFFF" viewBox='0 0 574 417' {...props}>
+    <path d='M485.9 29.6c-1.6 1.9-21 46.6-20.5 47.2.3.2 2.6-.2 5.2-1 5.2-1.5 5.3-1.6 10.6-13.3l3.2-7 .7 4c.4 2.2.8 5.7.8 7.7.1 2 .5 3.9.9 4.2 1.6 1 8.2-1.7 8.2-3.3 0-.9-.9-9.6-2-19.4-2.1-19.7-3.5-23.4-7.1-19.1zM476.1 85c-30.4 7.6-55.8 14.3-56.3 14.8s-.8 2-.6 3.3c.3 2.2 1.2 2.6 11.3 4.5 15 2.8 16.2 3.1 16.9 5.1.4 1-3.5 11.4-10.5 27.5-9.3 21.4-11 26-9.9 27.3.7.8 1.8 1.5 2.5 1.5 1.4 0 103-88.8 105.3-92 1.5-2.1.1-6.1-2.1-5.9-.7.1-26.1 6.3-56.6 13.9zM260 115.1c-20.7 2.4-42.7 9-60.5 18.2-37.2 19.5-73.5 46.6-107.1 80.2-25.3 25.2-38.2 42.4-49.5 66-7.8 16.3-10.2 25.2-10.3 38.5-.1 11.7 1.3 18.8 5.4 27 10.9 21.8 33.2 37.7 58.9 42 18.7 3.1 40.7-4.2 63.5-21.1 18.7-13.9 54.4-50.4 72.3-73.9 3.7-4.9 6.9-8.8 7-8.6.2.1-.2 3.8-.7 8.2-1.6 12.1-1.3 38.5.5 48.9 2.2 12.8 7.8 23.8 17 33.1 11.5 11.7 24.2 15.9 40.7 13.6 34.2-4.6 70.3-31 115.7-84.6 22.2-26.1 35.1-44.6 42-59.8 5.5-12 6.1-18 2.1-19.3-3.1-1-5.2.8-17.1 14.6-23.1 27-58.6 61.6-81 79.1-12 9.4-30.8 21.9-39.1 26.1-10.4 5.2-17.5 3.8-22.3-4.4-1.8-3-2-5.1-1.9-18.9.1-18.2 1.9-28.3 8.7-48.5 14.9-44.3 32.4-74.8 60.5-105.9 8.3-9.1 9.7-12.4 9.7-22.1 0-7-.4-8.7-3-13.4-5.8-10.6-15.1-16.1-27-16.1-8.1 0-15 3.4-21 10.5l-4.6 5.3-6.4-4.3c-14.3-9.7-30.6-12.9-52.5-10.4zm35.8 38.7c2.1.6-.9 4.4-32.8 42.2-58.2 68.6-76.8 89-111.7 122.5-21.5 20.5-33 29.7-44.7 35.5-11.3 5.7-15.3 5.4-18.9-1.4-1.9-3.5-2.2-5.7-2.2-15.6 0-9.5.4-12.7 2.4-18.5 9.3-27 30.4-58.9 57.8-87.5 36.8-38.4 87.4-70.3 121.3-76.5 7.8-1.4 24.8-1.8 28.8-.7zM496.1 125.4l-3.3 3.4.7 9.4.6 9.3-2.8-3.5c-1.5-1.9-3.8-4.6-5-6l-2.2-2.5-3.2 3.2c-2.4 2.3-3 3.5-2.2 4.5 9.1 11.9 21.8 27.1 23 27.5 3.8 1.5 4-1.8 1.7-23.9-1.3-11.7-2.3-22.1-2.3-23.1-.1-2.5-1.3-2.1-5 1.7z' />
+  </svg>
+);
+
+export default React.memo(SideBar);
