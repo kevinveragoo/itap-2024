@@ -1,14 +1,13 @@
 "use client"
 import { useEffect } from 'react';
-import Battery from './components/Battery';
 import { Chart } from './components/Chart';
 import Gauges from './components/Gauges';
+import Graphic from './components/Graphic';
 import SideBar from './components/SideBar';
 import { useGlobalContext } from './context_store/global_context';
 
 
 export default function Home() {
-  const { batteryEnergy, setBatteryEnergy } = useGlobalContext();
   const { darkMode, setDarkMode } = useGlobalContext();
 
   useEffect(() => {
@@ -27,7 +26,7 @@ export default function Home() {
           <Gauges></Gauges>
         </div>
         <div className='h-full bg-itapGray-900 rounded-md'>
-          <Battery fromSOC={50} toSOC={batteryEnergy}></Battery>
+          <Graphic></Graphic>
         </div>
       </div>
     </main>
