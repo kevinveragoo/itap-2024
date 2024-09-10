@@ -13,7 +13,7 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
   const { electricalCost, setElectricalCost } = useGlobalContext();
 
   return (
-    <div className='fixed top-0 left-0 h-screen w-96 flex flex-col bg-itapGray-200 text-itapGray-800 dark:bg-itapGray-800 dark:text-itapGray-200 shadow-lg'>
+    <div className='fixed top-0 left-0 h-screen w-96 flex flex-col bg-itapGray-200 text-itapGray-800 dark:bg-itapGray-900 dark:text-itapGray-200 shadow-lg'>
       <div className='flex flex-col gap-y-10 my-auto'>
         <SideBarItem>
           <ASTAR className="w-24 h-24"></ASTAR>
