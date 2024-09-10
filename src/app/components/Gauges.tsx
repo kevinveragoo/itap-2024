@@ -1,0 +1,105 @@
+import React from 'react';
+// import GaugeComponent from 'react-gauge-component';
+import dynamic from 'next/dynamic';
+const GaugeComponent = dynamic(() => import('react-gauge-component'), { ssr: false });
+
+//Component with default values
+
+type GaugesProps = {};
+
+const Gauges: React.FunctionComponent<GaugesProps> = (props) => {
+  return (
+    <div className='flex flex-row justify-between w-full pt-4 pl-10 pr-10'>
+      <GaugeItem label="PV Utilisation" value={2} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="PV Cost" value={4} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="Battery Cost" value={6} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="Electricity Cost" value={8} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="Total Cost" value={10} minValue={0} maxValue={10}></GaugeItem>
+    </div>
+  );
+};
+
+type GaugeItemProps = {
+  label: string;
+  value: number;
+  minValue: number;
+  maxValue: number;
+};
+
+const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
+  return (
+    <div className='w-1/5'>
+      <GaugeComponent
+        type='semicircle'
+        arc={{
+          width: 0.2,
+          padding: 0.005,
+          cornerRadius: 1,
+          // gradient: true,
+          subArcs: [
+            {
+              limit: 2,
+              color: '#67e8f9',
+              showTick: true,
+              tooltip: {
+                text: 'Too low temperature!',
+              },
+              onClick: () => console.log('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'),
+              onMouseMove: () => console.log('BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'),
+              onMouseLeave: () => console.log('CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC'),
+            },
+            {
+              limit: 4,
+              color: '#22d3ee',
+              showTick: true,
+              tooltip: {
+                text: 'Low temperature!',
+              },
+            },
+            {
+              limit: 6,
+              color: '#06b6d4',
+              showTick: true,
+              tooltip: {
+                text: 'OK temperature!',
+              },
+            },
+            {
+              limit: 8,
+              color: '#0e7490',
+              showTick: true,
+              tooltip: {
+                text: 'High temperature!',
+              },
+            },
+            {
+              color: '#164e63',
+              tooltip: {
+                text: 'Too high temperature!',
+              },
+            },
+          ],
+        }}
+        pointer={{
+          color: '#345243',
+          length: 0.8,
+          width: 15,
+          // elastic: true,
+        }}
+        labels={{
+          valueLabel: { formatTextValue: (value) => '$' + value },
+          tickLabels: {
+            type: 'outer',
+            ticks: [{ value: 13 }, { value: 22.5 }, { value: 32 }],
+          },
+        }}
+        value={props.value}
+        minValue={props.minValue}
+        maxValue={props.maxValue}
+      />
+      <div className='w-full text-center pb-2'>{props.label}</div>
+    </div>
+  );
+};
+
+export default React.memo(Gauges);
