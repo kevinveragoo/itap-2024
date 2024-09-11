@@ -36,15 +36,11 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
       <div className='grid grid-cols-8 gap-1 items-stretch h-full'>
         <div className=' bg-yellow-200'></div>
         <div className='row-span-3 bg-yellow-200'>
-          <div className='flex h-full w-full mx-auto'>
-            <ElectricGrid fillColor='#06b6d4' />
-          </div>
+          <ElectricGrid className='flex mx-auto w-24 h-full' fillColor='#06b6d4' />
         </div>
         <div className=' bg-yellow-200'></div>
         <div className='row-span-3 bg-yellow-200'>
-          <div className='flex h-full w-full mx-auto'>
-            <PVIcon fillColor='#06b6d4' />
-          </div>
+          <PVIcon className='flex mx-auto w-24 h-full' fillColor='#06b6d4' />
         </div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
@@ -105,13 +101,11 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className='row-span-3 bg-yellow-200'>
-          <div className='flex h-full w-full mx-auto'>
-            <BuildingIcon fillColor='#06b6d4' />
-          </div>
+            <BuildingIcon className='flex mx-auto w-24 h-full' fillColor='#06b6d4' />
         </div>
         <div className=' bg-yellow-200'></div>
         <div className='col-span-2 bg-yellow-200'>
-          <div className='flex ml-auto justify-center h-4 w-3/4 bg-cyan-500'></div>
+          <div className='flex ml-auto  h-4 w-3/4 bg-cyan-500'></div>
         </div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
