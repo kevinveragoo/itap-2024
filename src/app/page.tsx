@@ -1,19 +1,18 @@
-"use client"
+'use client';
 import { useEffect } from 'react';
-import { Chart } from './components/Chart';
-import Gauges from './components/Gauges';
-import Graphic from './components/Graphic';
-import SideBar from './components/SideBar';
-import { useGlobalContext } from './context_store/global_context';
-
+import { Chart } from '../components/Chart';
+import Gauges from '../components/Gauges';
+import Graphic from '../components/Graphic';
+import SideBar from '../components/SideBar';
+import { useGlobalContext } from '../context_store/global_context';
 
 export default function Home() {
   const { darkMode, setDarkMode } = useGlobalContext();
 
   useEffect(() => {
-    if (darkMode) document.querySelector("html")?.classList.add("dark");
+    if (darkMode) document.querySelector('html')?.classList.add('dark');
     else document.querySelector('html')?.classList.remove('dark');
-  },[darkMode])
+  }, [darkMode]);
 
   return (
     <main className='flex flex-col h-screen bg-itapGray-800'>

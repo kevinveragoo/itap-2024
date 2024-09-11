@@ -8,6 +8,8 @@
 
 'use client';
 import { createContext, useContext, Dispatch, SetStateAction, useState } from 'react';
+import { Ordbocker4DB } from '../app/api_framework/OrdbockerxStructure';
+import sampleResult from '../data/sample.json';
 
 // A global Context for the front-end.
 
@@ -23,6 +25,9 @@ type GlobalContextProps = {
 
   darkMode: boolean;
   setDarkMode: Dispatch<SetStateAction<boolean>>;
+
+  result: Ordbocker4DB;
+  setResult: Dispatch<SetStateAction<Ordbocker4DB>>;
 };
 
 const GlobalContext = createContext<GlobalContextProps | undefined>(undefined);
@@ -38,6 +43,7 @@ export const GlobalContextProvider: React.FunctionComponent<GlobalContextProvide
   const [batteryEnergy, setBatteryEnergy] = useState(10);
   const [electricalCost, setElectricalCost] = useState(10);
   const [darkMode, setDarkMode] = useState(true);
+  const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(sampleResult)));
 
   return (
     <GlobalContext.Provider
@@ -53,6 +59,9 @@ export const GlobalContextProvider: React.FunctionComponent<GlobalContextProvide
 
         darkMode: darkMode,
         setDarkMode: setDarkMode,
+
+        result: result,
+        setResult: setResult,
       }}>
       {children}
     </GlobalContext.Provider>

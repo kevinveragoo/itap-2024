@@ -23,16 +23,22 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
-        <div className='flex my-auto col-span-2 row-span-11'><Battery fromSOC={50} toSOC={batteryEnergy}></Battery></div>
+        <div className='flex my-auto col-span-2 row-span-11'>
+          <Battery fromSOC={50} toSOC={batteryEnergy}></Battery>
+        </div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
+        <div className=' bg-yellow-200'></div>
+        <div className=' bg-yellow-200'></div>
+        <div className='row-span-3 bg-yellow-200'>
+          <div className='flex mx-auto h-full w-4 bg-cyan-500'></div>
+        </div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className='row-span-3 bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
-        <div className='row-span-3 bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
@@ -40,11 +46,13 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
+        <div className='col-span-6 bg-yellow-200'>
+          <div className='flex mx-auto justify-center h-full w-5/6 bg-cyan-500'></div>
+        </div>
         <div className=' bg-yellow-200'></div>
-        <div className=' bg-yellow-200'></div>
-        <div className='col-span-6 bg-yellow-200'></div>
-        <div className=' bg-yellow-200'></div>
-        <div className='row-span-3 bg-yellow-200'></div>
+        <div className='row-span-3 bg-yellow-200'>
+          <div className='flex mx-auto h-full w-4 bg-cyan-500'></div>
+        </div>
         <div className=' bg-yellow-200'></div>
         <div className='row-span-3 bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>

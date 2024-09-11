@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { GlobalContextProvider } from "./context_store/global_context";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import { GlobalContextProvider } from '../context_store/global_context';
+import './globals.css';
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: "ITAP24",
-  description: "My Battery",
+  title: 'ITAP24',
+  description: 'My Battery',
 };
 
 export default function RootLayout({
