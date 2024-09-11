@@ -2,6 +2,29 @@ import React from "react";
 import { useGlobalContext } from "../context_store/global_context";
 import Battery from "./Battery";
 
+const PVIcon = (props: { fillColor: string; className?: string }) => (
+  <svg xmlns='http://www.w3.org/2000/svg' xmlSpace='preserve' fill={props.fillColor} viewBox='0 -10 100 125' {...props}>
+    <switch>
+      <g>
+        <path fillRule='evenodd' d='M55.5 58.7v9.9h10v9.9h-30v-9.9h10v-9.9h-40l10.7-37.2h68.6l10.7 37.2h-40zM16.2 39.1l-3.7 14.6h21.2l1.6-14.6H16.2zm3.6-14.6-2.7 10.8h18.6L37 24.5H19.8zm38.8 0H41.5l-.8 10.8h18.6l-.7-10.8zm1 14.6H40.4l-1.1 14.6h21.2l-.9-14.6zm21.6-14.6h-18l1.1 10.8h19.6l-2.7-10.8zM64.6 39.1l1.5 14.6h22.3l-3.7-14.6H64.6z' clipRule='evenodd' />
+      </g>
+    </switch>
+  </svg>
+);
+
+const BuildingIcon = (props: { fillColor: string; className?: string }) => (
+  <svg xmlns='http://www.w3.org/2000/svg' xmlSpace='preserve' fill={props.fillColor} viewBox='0 -10 100 125' {...props}>
+    <path d='M76.4 74V27.8c0-.3-.3-.6-.6-.6H55.4c-.3 0-.6.3-.6.6V74H53V20.6c0-.3-.3-.6-.6-.6H23.6c-.3 0-.6.3-.6.6V74h-2.4c-.3 0-.6.3-.6.6v4.8c0 .3.3.6.6.6h58.8c.3 0 .6-.3.6-.6v-4.8c0-.3-.3-.6-.6-.6h-3zm-33-50.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zM35 23.6h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm-8.4-33.6h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zm0 8.4h6v6h-6v-6zM33.2 74v-7.2h9.6V74h-9.6zm24-44.4H74v4.8H57.2v-4.8zm0 7.2H74v4.8H57.2v-4.8zm0 7.2H74v4.8H57.2V44zm0 7.2H74V56H57.2v-4.8zm0 7.2H74v4.8H57.2v-4.8zm6 15.6v-7.2H68V74h-4.8z' />
+  </svg>
+);
+
+const ElectricGrid = (props: { fillColor: string; className?: string }) => (
+  <svg xmlns='http://www.w3.org/2000/svg' xmlSpace='preserve' fill={props.fillColor} viewBox='0 0 297.034 297.034' {...props}>
+    <path d='M234.184 130.034a8 8 0 0 0 8-8v-9h2.333a8 8 0 0 0 0-16h-54.333v-24h16v9a8 8 0 0 0 16 0v-9h2.333a8 8 0 0 0 0-16h-37.455L155.423 3.938c-.35-.586-2.215-2.455-2.807-2.808a7.999 7.999 0 0 0-10.968 2.774l-31.676 53.129H72.517a8 8 0 0 0 0 16h1.667v9a8 8 0 0 0 16 0v-9h16v24H52.517a8 8 0 0 0 0 16h1.667v9a8 8 0 0 0 16 0v-9h36v65.574l-30.752 83.898c-15.589 9.245-23.915 21.265-23.915 34.528h194c0-13.199-8.575-25.137-24.021-34.357L190.184 178.6v-65.566h36v9a8 8 0 0 0 8 8zm-85.667 115.392c-18.921 0-37.049 2.808-52.505 7.958l6.744-18.299 45.808-26.228 45.841 26.297 6.787 18.322c-15.494-5.197-33.685-8.05-52.675-8.05zm-26.333-90.243 43.951 25.084-17.812 10.15-26.139-14.946v-20.288zm-3.456 36.561 13.751 7.888-21.112 12.088 7.361-19.976zm45.928 7.9 13.689-7.838 7.382 19.925-21.071-12.087zm-33.951-58.018 43.479-23.179v48.087l-43.479-24.908zm43.479-50.308L143.59 73.034h30.594v18.284zm-25.659-67.702 19.912 33.418h-39.836l19.924-33.418zm-26.341 55.547 30.561 17.871h-30.561V79.163zm28.476 33.871-28.477 15.003v-15.003h28.477z' />
+  </svg>
+);
+
+
 type GraphicProps = {
 
 };
@@ -12,9 +35,17 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
     return (
       <div className='grid grid-cols-8 gap-1 items-stretch h-full'>
         <div className=' bg-yellow-200'></div>
-        <div className='row-span-3 bg-yellow-200'></div>
+        <div className='row-span-3 bg-yellow-200'>
+          <div className='flex h-full w-full mx-auto'>
+            <ElectricGrid fillColor='#06b6d4' />
+          </div>
+        </div>
         <div className=' bg-yellow-200'></div>
-        <div className='row-span-3 bg-yellow-200'></div>
+        <div className='row-span-3 bg-yellow-200'>
+          <div className='flex h-full w-full mx-auto'>
+            <PVIcon fillColor='#06b6d4' />
+          </div>
+        </div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
@@ -73,7 +104,11 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
-        <div className='row-span-3 bg-yellow-200'></div>
+        <div className='row-span-3 bg-yellow-200'>
+          <div className='flex h-full w-full mx-auto'>
+            <BuildingIcon fillColor='#06b6d4' />
+          </div>
+        </div>
         <div className=' bg-yellow-200'></div>
         <div className='col-span-2 bg-yellow-200'>
           <div className='flex ml-auto justify-center h-4 w-3/4 bg-cyan-500'></div>
