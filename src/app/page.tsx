@@ -48,16 +48,16 @@ export default function Home() {
   }, [timeFrame]);
 
   return (
-    <main className='flex flex-col h-screen bg-itapGray-800'>
-      <SideBar></SideBar>
-      <div className='pl-[25rem] pr-4 pt-4 pb-4 flex flex-col gap-y-4 h-screen w-full'>
-        <div className='h-1/2 bg-itapGray-900 rounded-md'>
+    <main className='flex h-screen bg-itapGray-800'>
+      <SideBar className='h-screen w-1/4 min-w-64 max-w-96'></SideBar>
+      <div className='pl-4 pr-4 pt-4 pb-4 flex flex-col gap-y-4 h-screen w-full'>
+        <div className='h-2/6 bg-itapGray-900 rounded-md'>
           <Chart></Chart>
         </div>
-        <div className='bg-itapGray-900 rounded-md'>
+        <div className='h-1/6 bg-itapGray-900 rounded-md'>
           <Gauges></Gauges>
         </div>
-        <div className='h-full bg-itapGray-900 rounded-md'>
+        <div className='h-3/6 bg-itapGray-900 rounded-md'>
           <Graphic></Graphic>
         </div>
       </div>

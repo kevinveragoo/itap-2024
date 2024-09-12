@@ -82,6 +82,11 @@ export function Chart() {
     ],
   };
 
-  // @ts-ignore
-  return <Line className='flex mx-auto h-full' options={options} data={data} />;
+  
+  return (
+    <div className='h-full flex items-center justify-center'>
+      {/* @ts-ignore */}
+      <Line className='h-full' options={options} data={data} />
+    </div>
+  );
 }

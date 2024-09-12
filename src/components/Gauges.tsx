@@ -13,12 +13,13 @@ const Gauges: React.FunctionComponent<GaugesProps> = (props) => {
   const { result, setResult } = useGlobalContext();
 
   return (
-    <div className='flex flex-row justify-between w-full pt-4 pl-10 pr-10'>
-      <GaugeItem label="PV Utilisation" unit=" MW" value={result.solarUtilisation} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="PV Cost" unit="$" value={0} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="Battery Cost" unit="$" value={result.costBattery} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="Electricity Cost" unit="$" value={result.costGrid} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="Total Cost" unit="$" value={result.costTotal} minValue={0} maxValue={10}></GaugeItem>
+
+    <div className='flex flex-row items-center justify-between h-full w-full py-4 px-10'>
+      <GaugeItem label='PV Utilisation' unit=' MW' value={result.solarUtilisation} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label='PV Cost' unit='$' value={0} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label='Battery Cost' unit='$' value={result.costBattery} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label='Electricity Cost' unit='$' value={result.costGrid} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label='Total Cost' unit='$' value={result.costTotal} minValue={0} maxValue={10}></GaugeItem>
     </div>
   );
 };
