@@ -1,19 +1,24 @@
 //
 //  context_store/global-context.tsx
-//  GPAT (Grid Planning and Analytics Tool)
-//  An IHPC, EMA (Energy Markey Authority) project, funded by the "Public Sector Translational (TRANS) Research and Development Top-Up Grant, NRF".
+//  ITAP-2004
+//  SS Helping out Clive's group.
 //
-//  Created by Kevin Veragoo on 15/09/23.
+//  Created by Kevin Veragoo on 06/09/24.
 //
 
 'use client';
+import { time } from 'console';
 import { createContext, useContext, Dispatch, SetStateAction, useState } from 'react';
 import { Ordbocker4DB } from '../app/api_framework/OrdbockerxStructure';
+// import sampleResult from '../data/smallSample.json';
 import sampleResult from '../data/sample.json';
 
 // A global Context for the front-end.
 
 type GlobalContextProps = {
+  darkMode: boolean;
+  setDarkMode: Dispatch<SetStateAction<boolean>>;
+
   batteryCost: number;
   setBatteryCost: Dispatch<SetStateAction<number>>;
 
@@ -23,11 +28,11 @@ type GlobalContextProps = {
   electricalCost: number;
   setElectricalCost: Dispatch<SetStateAction<number>>;
 
-  darkMode: boolean;
-  setDarkMode: Dispatch<SetStateAction<boolean>>;
-
   result: Ordbocker4DB;
   setResult: Dispatch<SetStateAction<Ordbocker4DB>>;
+
+  timeFrame: number;
+  setTimeFrame: Dispatch<SetStateAction<number>>;
 };
 
 const GlobalContext = createContext<GlobalContextProps | undefined>(undefined);
@@ -39,15 +44,20 @@ type GlobalContextProviderProps = {
 };
 
 export const GlobalContextProvider: React.FunctionComponent<GlobalContextProviderProps> = ({ children }) => {
+  const [darkMode, setDarkMode] = useState(true);
+
   const [batteryCost, setBatteryCost] = useState(10);
   const [batteryEnergy, setBatteryEnergy] = useState(10);
   const [electricalCost, setElectricalCost] = useState(10);
-  const [darkMode, setDarkMode] = useState(true);
-  const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(sampleResult)));
 
+  const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(sampleResult)));
+  const [timeFrame, setTimeFrame] = useState(0);
   return (
     <GlobalContext.Provider
       value={{
+        darkMode: darkMode,
+        setDarkMode: setDarkMode,
+
         batteryCost: batteryCost,
         setBatteryCost: setBatteryCost,
 
@@ -57,11 +67,11 @@ export const GlobalContextProvider: React.FunctionComponent<GlobalContextProvide
         electricalCost: electricalCost,
         setElectricalCost: setElectricalCost,
 
-        darkMode: darkMode,
-        setDarkMode: setDarkMode,
-
         result: result,
         setResult: setResult,
+
+        timeFrame: timeFrame,
+        setTimeFrame: setTimeFrame,
       }}>
       {children}
     </GlobalContext.Provider>
