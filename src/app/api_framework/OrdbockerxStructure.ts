@@ -26,10 +26,10 @@ export interface Ordbocker4DB {
   costBattery: number;
   costGrid: number;
   solarUtilisation: number;
-  timeseries: Ordbocker4DB_ChartItem[];
+  timeseries: Ordbocker4DB_TimeSeries[];
 }
 
-export interface Ordbocker4DB_ChartItem {
+export interface Ordbocker4DB_TimeSeries {
   timestamp: Date;
   loadDemand: number; // MW
   solarPower: number; // MW
@@ -38,6 +38,16 @@ export interface Ordbocker4DB_ChartItem {
   chargePower: number; // MW
   cellVoltage: number; // V
   SOC: number; // %
+}
+
+export interface Ordbocker4FE extends Ordbocker4DB {
+  chart: Ordbocker4FE_Chart;
+}
+
+export interface Ordbocker4FE_Chart {
+  label: Date[];
+  loadDemand: number[]; // MW
+  solarPower: number[]; // MW
 }
 
 export interface Ordbocker_Attribute {

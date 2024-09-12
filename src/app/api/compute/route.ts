@@ -1,6 +1,15 @@
 export const dynamic = "force-dynamic";
 import { Boundary, BoundType, NumberRange } from "@/app/api_framework/Numerics";
-import { Ordbocker2DB, Ordbocker4DB, Ordbocker4DB_ChartItem, Ordbocker_Attribute, Ordbocker_Verified, SimulationItem } from "@/app/api_framework/OrdbockerxStructure";
+import {
+  Ordbocker2DB,
+  Ordbocker4DB,
+  Ordbocker4FE_Chart,
+  Ordbocker4DB_TimeSeries,
+  Ordbocker4FE,
+  Ordbocker_Attribute,
+  Ordbocker_Verified,
+  SimulationItem,
+} from "@/app/api_framework/OrdbockerxStructure";
 import { verifyinput } from "@/app/api_framework/OrdbockerxUtils";
 import prisma from "@/app/api_framework/PrismaClient";
 import EnvironmentHandler from "@/app/api_handlers/EnvironmentHandler";
@@ -37,7 +46,7 @@ export async function GET(request: Request) {
         );
       } else {
         const DateClock = new Date(DateTime);
-        data.timeseries = data.timeseries.filter((x: Ordbocker4DB_ChartItem) => {
+        data.timeseries = data.timeseries.filter((x: Ordbocker4DB_TimeSeries) => {
           return x.timestamp <= DateClock;
         });
         return NextResponse.json(
@@ -94,7 +103,7 @@ export async function POST(request: Request) {
           { status: 403 }
         );
       } else if (isSimulationSync) {
-        const result: Ordbocker4DB | null = await simulate_sync(spawnInfo);
+        const result: Ordbocker4FE | null = await simulate_sync(spawnInfo);
         return NextResponse.json(
           {
             isSuccess: result !== null,
@@ -192,7 +201,7 @@ async function simulation_prep(
   }
 }
 
-async function simulate_sync(spawnInfo: { status: SimulationItem; header: string; args: string[] }): Promise<Ordbocker4DB | null> {
+async function simulate_sync(spawnInfo: { status: SimulationItem; header: string; args: string[] }): Promise<Ordbocker4FE | null> {
   child_process.execSync(
     spawnInfo.header +
       " " +
@@ -210,7 +219,7 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
   standardDate.setMilliseconds(0);
 
   const computedCost: any = JSON.parse(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost), "utf-8"));
-  const timeseries: Ordbocker4DB_ChartItem[] = (
+  const timeseries: Ordbocker4DB_TimeSeries[] = (
     await csv2json().fromString(String(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries))))
   ).map((x: { [key: string]: any }) => {
     return {
@@ -224,9 +233,10 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
       SOC: Number(x["State of Charge [%]"]),
     };
   });
+  //const chart: Ordbocker4DB_Chart =;
 
   await prisma.$connect();
-  const response = await prisma.$transaction([
+  const responses = await prisma.$transaction([
     prisma.data.create({
       data: {
         costTotal: computedCost["Yearly Power Cost [S$]"],
@@ -236,6 +246,9 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
         timeseries: {
           create: timeseries,
         },
+      },
+      include: {
+        timeseries: true,
       },
     }),
     prisma.simulation.update({
@@ -251,7 +264,9 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
     }),
   ]);
   await prisma.$disconnect();
-  return response[0] as Ordbocker4DB | null;
+
+  const response: Ordbocker4DB | null = responses[0] as Ordbocker4DB | null;
+  return response === null ? null : Convert_4DB2FE(response);
 }
 
 async function simulate_async(spawnInfo: { status: SimulationItem; header: string; args: string[] }) {
@@ -290,7 +305,7 @@ async function simulate_async(spawnInfo: { status: SimulationItem; header: strin
     standardDate.setMilliseconds(0);
 
     const computedCost: any = JSON.parse(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost), "utf-8"));
-    const timeseries: Ordbocker4DB_ChartItem[] = (
+    const timeseries: Ordbocker4DB_TimeSeries[] = (
       await csv2json().fromString(String(fs.readFileSync(path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries))))
     ).map((x: { [key: string]: any }) => {
       return {
@@ -330,4 +345,62 @@ async function simulate_async(spawnInfo: { status: SimulationItem; header: strin
       })
     );
   });
+}
+
+function Convert_4DB2FE(input: Ordbocker4DB): Ordbocker4FE {
+  const standardDate: Date = new Date();
+  standardDate.setHours(0);
+  standardDate.setMinutes(0);
+  standardDate.setSeconds(0);
+  standardDate.setMilliseconds(0);
+
+  const timeseries24: Ordbocker4DB_TimeSeries[] = [];
+  for (let i = 0; i < 24; i++) {
+    standardDate.setHours(i);
+    const result: { index: number; difference: number; timestamp: Date } = input.timeseries
+      .map((x: Ordbocker4DB_TimeSeries, index: number) => {
+        return { index: index, difference: Math.abs(standardDate.getTime() - x.timestamp.getTime()), timestamp: standardDate };
+      })
+      .sort(
+        (
+          a: {
+            index: number;
+            difference: number;
+          },
+          b: {
+            index: number;
+            difference: number;
+          }
+        ) => {
+          return a.difference - b.difference;
+        }
+      )[0];
+
+    const foundItem: Ordbocker4DB_TimeSeries = input.timeseries[result.index];
+    foundItem.timestamp = new Date(result.timestamp);
+    timeseries24.push(foundItem);
+  }
+  input.timeseries = timeseries24;
+
+  const charts: Ordbocker4FE_Chart = {
+    label: timeseries24.map((x: Ordbocker4DB_TimeSeries) => {
+      return x.timestamp;
+    }),
+    loadDemand: timeseries24.map((x: Ordbocker4DB_TimeSeries) => {
+      return x.loadDemand;
+    }),
+    solarPower: timeseries24.map((x: Ordbocker4DB_TimeSeries) => {
+      return x.solarPower;
+    }),
+  };
+
+  return {
+    id: input.id,
+    costTotal: input.costTotal,
+    costBattery: input.costBattery,
+    costGrid: input.costGrid,
+    solarUtilisation: input.solarUtilisation,
+    timeseries: timeseries24,
+    chart: charts,
+  };
 }

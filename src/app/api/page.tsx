@@ -12,7 +12,8 @@ const API: React.FunctionComponent<APIProps> = (props) => {
     costGrid: 1.0,
     evaluationYears: 1.0,
   });
-  const [responseBody, setResponseBody] = useState<string>("EMPTY");
+  const [POSTresponseBody, setPOSTResponseBody] = useState<string>("EMPTY");
+  const [GETresponseBody, setGETResponseBody] = useState<string>("EMPTY");
 
   useEffect(() => {
     const intervalId = setInterval(async () => {
@@ -23,9 +24,10 @@ const API: React.FunctionComponent<APIProps> = (props) => {
           method: "GET",
         });
         const body: any = await responseAPI.json();
-        setResponseBody(responseAPI.ok ? JSON.stringify(body.data) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
+        setGETResponseBody(responseAPI.ok ? JSON.stringify(body.data) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
       } catch (error) {
         console.log(error);
+        setGETResponseBody("ERROR");
       }
     }, 5000);
     return () => clearInterval(intervalId);
@@ -42,9 +44,10 @@ const API: React.FunctionComponent<APIProps> = (props) => {
           body: JSON.stringify(sendingData),
         });
         const body: any = await responseAPI.json();
-        console.log(responseAPI.ok ? JSON.stringify(body) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
+        setPOSTResponseBody(responseAPI.ok ? JSON.stringify(body) : (body.feedback as { key: string; messages: string[] }[])[0].messages[0]);
       } catch (error) {
         console.log(error);
+        setPOSTResponseBody("ERROR");
       }
     })();
   }, [data]);
@@ -106,8 +109,12 @@ const API: React.FunctionComponent<APIProps> = (props) => {
         </div>
       </div>
       <div className="flex flex-col items-start">
-        <p className="text-sm">API Response</p>
-        <p className="text-sm">{responseBody}</p>
+        <p className="text-sm">POST API Response</p>
+        <p className="text-sm">{POSTresponseBody}</p>
+      </div>
+      <div className="flex flex-col items-start">
+        <p className="text-sm">GET API Response</p>
+        <p className="text-sm">{GETresponseBody}</p>
       </div>
     </div>
   );
