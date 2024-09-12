@@ -1,6 +1,7 @@
 import React from 'react';
 // import GaugeComponent from 'react-gauge-component';
 import dynamic from 'next/dynamic';
+import { useGlobalContext } from '@/context_store/global_context';
 const GaugeComponent = dynamic(() => import('react-gauge-component'), { ssr: false });
 
 //Component with default values
@@ -8,19 +9,23 @@ const GaugeComponent = dynamic(() => import('react-gauge-component'), { ssr: fal
 type GaugesProps = {};
 
 const Gauges: React.FunctionComponent<GaugesProps> = (props) => {
+
+  const { result, setResult } = useGlobalContext();
+
   return (
     <div className='flex flex-row justify-between w-full pt-4 pl-10 pr-10'>
-      <GaugeItem label="PV Utilisation" value={2} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="PV Cost" value={4} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="Battery Cost" value={6} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="Electricity Cost" value={8} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label="Total Cost" value={10} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="PV Utilisation" unit=" MW" value={result.solarUtilisation} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="PV Cost" unit="$" value={0} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="Battery Cost" unit="$" value={result.costBattery} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="Electricity Cost" unit="$" value={result.costGrid} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label="Total Cost" unit="$" value={result.costTotal} minValue={0} maxValue={10}></GaugeItem>
     </div>
   );
 };
 
 type GaugeItemProps = {
   label: string;
+  unit: string;
   value: number;
   minValue: number;
   maxValue: number;
@@ -87,7 +92,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
           // elastic: true,
         }}
         labels={{
-          valueLabel: { formatTextValue: (value) => '$' + value },
+          valueLabel: { formatTextValue: (value) => (props.unit === '$') ? '$' + value : value + props.unit },
           tickLabels: {
             type: 'outer',
             ticks: [{ value: 13 }, { value: 22.5 }, { value: 32 }],
