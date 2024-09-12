@@ -15,8 +15,6 @@ import SideBar from '../components/SideBar';
 import { useGlobalContext } from '../context_store/global_context';
 import resolveConfig from 'tailwindcss/resolveConfig';
 import tailwindConfig from '../../tailwind.config';
-
-import useInterval from '../hooks/use-interval';
 import { time } from 'console';
 
 const fullConfig = resolveConfig(tailwindConfig);
@@ -37,13 +35,17 @@ export default function Home() {
     console.log(fullConfig.theme.colors.itapGray[100]);
   }, []);
 
-  // https://github.com/oulfr/react-interval-hook
-  // useInterval((timeFrame, setTimeFrame) => {
-  //   if (timeFrame > result.timeseries.length)
-  // })
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setTimeFrame((prev) => prev + 1);
+    }, 1000);
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
-    console.log(timeFrame);
+    if (timeFrame === result.timeseries.length-1) setTimeFrame(0);
   }, [timeFrame]);
 
   return (
