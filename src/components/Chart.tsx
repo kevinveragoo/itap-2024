@@ -43,7 +43,7 @@ export function Chart() {
       },
       title: {
         display: true,
-        text: 'Line Chart',
+        text: 'Profile',
       },
       legend: {
         position: 'bottom' as const,
@@ -64,17 +64,17 @@ export function Chart() {
     labels,
     datasets: [
       {
-        label: 'Solar Profile',
-        data: Array.from(Array(24).keys()),
-        // data: result.timeseries.map(entry => entry.solarPower),
+        label: 'Solar',
+        // data: Array.from(Array(24).keys()),
+        data: result.timeseries.map(entry => entry.solarPower),
         borderColor: '#facc15',
         backgroundColor: '#7c2d12',
         yAxisID: 'y',
       },
       {
         label: 'Building Load',
-        data: Array.from(Array(24).keys()).reverse(),
-        // data: result.timeseries.map(entry => entry.loadDemand),
+        // data: Array.from(Array(24).keys()).reverse(),
+        data: result.timeseries.map(entry => entry.loadDemand),
         borderColor: '#ef4444',
         backgroundColor: '#ffffff',
         yAxisID: 'y',
