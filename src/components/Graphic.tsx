@@ -76,7 +76,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className='col-span-6 flex my-auto bg-yellow-200'>
-          <div className='my-auto mx-auto h-8 w-5/6 bg-cyan-500'></div>
+          <div className='my-auto mx-auto h-4 w-5/6 bg-cyan-500'></div>
         </div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>

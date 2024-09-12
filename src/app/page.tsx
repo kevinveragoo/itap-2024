@@ -44,7 +44,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (timeFrame === result.timeseries.length - 1) setTimeFrame(0);
+    if (timeFrame === result.timeseries.length) setTimeFrame(0);
   }, [timeFrame]);
 
   return (
