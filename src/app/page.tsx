@@ -15,7 +15,6 @@ import SideBar from '../components/SideBar';
 import { useGlobalContext } from '../context_store/global_context';
 import resolveConfig from 'tailwindcss/resolveConfig';
 import tailwindConfig from '../../tailwind.config';
-import { time } from 'console';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
@@ -45,7 +44,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (timeFrame === result.timeseries.length-1) setTimeFrame(0);
+    if (timeFrame === result.timeseries.length - 1) setTimeFrame(0);
   }, [timeFrame]);
 
   return (
