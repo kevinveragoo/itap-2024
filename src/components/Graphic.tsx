@@ -1,4 +1,6 @@
-import React from 'react';
+import clsx from 'clsx';
+import React, { useEffect } from 'react';
+import { FaAnglesDown, FaAnglesUp } from 'react-icons/fa6';
 import { useGlobalContext } from '../context_store/global_context';
 import Battery from './Battery';
 
@@ -29,6 +31,12 @@ type GraphicProps = {};
 const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
   const { result, setResult } = useGlobalContext();
   const { timeFrame, setTimeFrame } = useGlobalContext();
+
+  useEffect(() => {
+    console.log(result.timeseries[timeFrame].gridPower)
+
+  }, [timeFrame])
+  
 
   return (
     <div className='grid grid-cols-8 gap-1 items-stretch h-full'>
@@ -71,7 +79,13 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
       <div className=' bg-yellow-200'></div>
       <div className=' bg-yellow-200'></div>
       <div className='row-span-3 bg-yellow-200'>
-        <div className='flex mx-auto h-full w-4 bg-cyan-500'></div>
+        <div className='w-full h-full flex'>
+          <div className='pl-12 mx-auto h-full flex'>
+            <div className='flex h-full w-4 bg-cyan-500'></div>
+            <FaAnglesDown className={clsx('my-auto text-6xl text-cyan-500', { "hidden": !(result.timeseries[timeFrame].gridPower > 0) })} />
+            <FaAnglesUp className={clsx('text-6xl text-cyan-500', { "hidden" : !(result.timeseries[timeFrame].gridPower < 0) })} />
+          </div>
+        </div>
       </div>
       <div className=' bg-yellow-200'></div>
       <div className='row-span-3 bg-yellow-200'>
