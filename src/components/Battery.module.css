@@ -17,7 +17,7 @@
   width: 88px;
   background-color: cyan;
   border-radius: 5px;
-  animation: full 5s linear;
+  animation: full 1s linear;
   height: var(--new-battery-soc);
   /* animation: 5s linear; */
 }

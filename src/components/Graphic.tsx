@@ -30,7 +30,8 @@ type GraphicProps = {
 };
 
 const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
-  const { batteryEnergy, setBatteryEnergy } = useGlobalContext();
+  const { result, setResult } = useGlobalContext();
+  const { timeFrame, setTimeFrame } = useGlobalContext();
 
     return (
       <div className='grid grid-cols-8 gap-1 items-stretch h-full'>
@@ -51,7 +52,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className='flex mt-auto col-span-2 row-span-11'>
-          <Battery fromSOC={50} toSOC={batteryEnergy}></Battery>
+          <Battery fromSOC={(result.timeseries[timeFrame-1>0 ? timeFrame-1 : 0].SOC / 100) * 96} toSOC={(result.timeseries[timeFrame].SOC / 100) * 96}></Battery>
         </div>
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
@@ -101,7 +102,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className=' bg-yellow-200'></div>
         <div className=' bg-yellow-200'></div>
         <div className='row-span-3 bg-yellow-200'>
-            <BuildingIcon className='flex mx-auto w-24 h-full' fillColor='#06b6d4' />
+          <BuildingIcon className='flex mx-auto w-24 h-full' fillColor='#06b6d4' />
         </div>
         <div className=' bg-yellow-200'></div>
         <div className='col-span-2 bg-yellow-200'>

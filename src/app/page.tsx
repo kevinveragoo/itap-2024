@@ -37,14 +37,15 @@ export default function Home() {
   useEffect(() => {
     const interval = window.setInterval(() => {
       setTimeFrame((prev) => prev + 1);
-    }, 1000);
+    }, 2000);
     return () => {
       window.clearInterval(interval);
     };
   }, []);
 
   useEffect(() => {
-    if (timeFrame === result.timeseries.length) setTimeFrame(0);
+    console.log(timeFrame)
+    if (timeFrame === result.timeseries.length-1) setTimeFrame(0);
   }, [timeFrame]);
 
   return (
