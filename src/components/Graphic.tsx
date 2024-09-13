@@ -39,9 +39,9 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
   
 
   return (
-    <div className='grid grid-cols-8 gap-1 items-stretch h-full'>
-      <div className=' bg-yellow-200'></div>
-      <div className='row-span-3 bg-yellow-200'>
+    <div className='grid grid-cols-8 gap-0 items-stretch h-full'>
+      <div className=' '></div>
+      <div className='row-span-3 '>
         <div className='flex w-full h-full'>
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
             <div>
@@ -51,8 +51,8 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
           </div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className='row-span-3 bg-yellow-200'>
+      <div className=' '></div>
+      <div className='row-span-3 '>
         <div className='flex w-full h-full'>
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
             <div>
@@ -62,98 +62,98 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
           </div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className='flex mt-auto col-span-2 row-span-11'>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className='flex mt-auto pl-2 col-span-2 row-span-11'>
         <Battery fromSOC={(result.timeseries[timeFrame - 1 > 0 ? timeFrame - 1 : 0].SOC / 100) * 96} toSOC={(result.timeseries[timeFrame].SOC / 100) * 96}></Battery>
         <div className='pl-6 pt-32 text-right'>
           <div className='text-2xl'>{String(result.timeseries[timeFrame].cellVoltage.toFixed(2)) + ' V'}</div>
           <div className='text-2xl'>{String(result.timeseries[timeFrame].chargePower.toFixed(2)) + ' V'}</div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className='row-span-3 bg-yellow-200'>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className='row-span-3 '>
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
-            <div className='mx-auto h-full w-4 bg-cyan-500'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].gridPower > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].gridPower < 0) })} />
+            <div className='mx-auto h-full w-4 bg-cyan-700'></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].gridPower > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].gridPower < 0) })} />
             <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].gridPower === 0) })}></div>
           </div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className='row-span-3 bg-yellow-200'>
+      <div className=' '></div>
+      <div className='row-span-3 '>
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
-            <div className='mx-auto h-full w-4 bg-cyan-500'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].solarPower > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].solarPower < 0) })} />
+            <div className='mx-auto h-full w-4 bg-cyan-700'></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].solarPower > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].solarPower < 0) })} />
             <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].solarPower === 0) })}></div>
           </div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className='col-span-6 flex my-auto h-full bg-yellow-200'>
-        <div className='my-auto mx-auto h-full w-5/6 bg-cyan-500'></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className='col-span-6 flex my-auto h-full '>
+        <div className='my-auto mx-auto h-full w-5/6 bg-cyan-700'></div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className='row-span-3 bg-yellow-200'>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className='row-span-3 '>
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
-            <div className='mx-auto h-full w-4 bg-cyan-500'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].loadDemand > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].loadDemand < 0) })} />
+            <div className='mx-auto h-full w-4 bg-cyan-700'></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].loadDemand > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].loadDemand < 0) })} />
             <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].loadDemand === 0) })}></div>
           </div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className='row-span-3 bg-yellow-200'>
+      <div className=' '></div>
+      <div className='row-span-3 '>
         {/* <div className='flex mx-auto h-full w-8'>
           <div className='ml-4 h-full w-4 bg-cyan-500'></div>
         </div> */}
         <div className='w-full h-full flex'>
           <div className='mx-auto pl-14 h-full flex'>
-            <div className='mx-auto h-full w-4 bg-cyan-500'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].chargePower > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-500 size-10', { hidden: !(result.timeseries[timeFrame].chargePower < 0) })} />
+            <div className='mx-auto h-full w-4 bg-cyan-700'></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].chargePower > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].chargePower < 0) })} />
             <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].chargePower === 0) })}></div>
           </div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className='row-span-3 bg-yellow-200'>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className='row-span-3 '>
         <div className='flex w-full h-full'>
           <div className='flex flex-row mb-auto mx-auto pr-14 text-center'>
             <div>
@@ -163,21 +163,21 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
           </div>
         </div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className='col-span-2 bg-yellow-200'>
-        <div className='flex ml-auto  h-4 w-3/4 bg-cyan-500'></div>
+      <div className=' '></div>
+      <div className='col-span-2 '>
+        <div className='flex ml-auto  h-4 w-3/4 bg-cyan-700'></div>
       </div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
-      <div className=' bg-yellow-200'></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
+      <div className=' '></div>
     </div>
   );
 };
