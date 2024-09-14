@@ -10,8 +10,8 @@
 import { time } from 'console';
 import { createContext, useContext, Dispatch, SetStateAction, useState } from 'react';
 import { Ordbocker4DB } from '../app/api_framework/OrdbockerxStructure';
-import sampleResult from '../data/initialise.json';
-// import sampleResult from '../data/sample.json';
+import initialiserResult from '../data/initialise.json';
+// import initialiserResult from '../data/sample.json';
 
 // A global Context for the front-end.
 
@@ -50,7 +50,7 @@ export const GlobalContextProvider: React.FunctionComponent<GlobalContextProvide
   const [batteryEnergy, setBatteryEnergy] = useState(10);
   const [electricalCost, setElectricalCost] = useState(10);
 
-  const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(sampleResult)));
+  const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(initialiserResult)));
   const [timeFrame, setTimeFrame] = useState(0);
   return (
     <GlobalContext.Provider
