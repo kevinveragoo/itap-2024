@@ -10,8 +10,8 @@
 import { time } from 'console';
 import { createContext, useContext, Dispatch, SetStateAction, useState } from 'react';
 import { Ordbocker4DB } from '../app/api_framework/OrdbockerxStructure';
-// import sampleResult from '../data/smallSample.json';
-import sampleResult from '../data/sample.json';
+import sampleResult from '../data/initialise.json';
+// import sampleResult from '../data/sample.json';
 
 // A global Context for the front-end.
 

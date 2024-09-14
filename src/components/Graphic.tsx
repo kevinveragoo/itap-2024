@@ -31,13 +31,7 @@ type GraphicProps = {};
 const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
   const { result, setResult } = useGlobalContext();
   const { timeFrame, setTimeFrame } = useGlobalContext();
-
-  useEffect(() => {
-    console.log(result.timeseries[timeFrame].gridPower)
-
-  }, [timeFrame])
   
-
   return (
     <div className='grid grid-cols-8 gap-0 items-stretch h-full'>
       <div className=' '></div>
@@ -86,9 +80,9 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
             <div className='mx-auto h-full w-4 bg-cyan-700'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].gridPower > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].gridPower < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].gridPower === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
@@ -97,9 +91,9 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
             <div className='mx-auto h-full w-4 bg-cyan-700'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].solarPower > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].solarPower < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].solarPower === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
@@ -122,23 +116,20 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
             <div className='mx-auto h-full w-4 bg-cyan-700'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].loadDemand > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].loadDemand < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].loadDemand === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
       <div className=' '></div>
       <div className='row-span-3 '>
-        {/* <div className='flex mx-auto h-full w-8'>
-          <div className='ml-4 h-full w-4 bg-cyan-500'></div>
-        </div> */}
         <div className='w-full h-full flex'>
           <div className='mx-auto pl-14 h-full flex'>
             <div className='mx-auto h-full w-4 bg-cyan-700'></div>
-            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].chargePower > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(result.timeseries[timeFrame].chargePower < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(result.timeseries[timeFrame].chargePower === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].chargePower.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-cyan-300 size-10', { hidden: !(Number(result.timeseries[timeFrame].chargePower.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].chargePower.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
