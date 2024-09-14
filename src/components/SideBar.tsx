@@ -17,7 +17,11 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
 
   return (
     <div className={props.className + '  top-0 left-0 flex flex-col bg-itapGray-200 text-itapGray-800 dark:bg-itapGray-900 dark:text-itapGray-200 shadow-lg'}>
-      <div className='relative flex items-center p-4 w-6/6 mt-2 mb-2 mx-auto ' onClick={()=>{setDarkMode(prev => !prev)}}>
+      <div
+        className='relative flex items-center p-4 w-6/6 mt-2 mb-2 mx-auto '
+        onClick={() => {
+          setDarkMode((prev) => !prev);
+        }}>
         <ASTARIcon fillColor='#ffffff' className='w-16 h-16'></ASTARIcon>
         <div className='text-xs'>
           Institute of
@@ -41,33 +45,29 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
 };
 
 type SideBarItemProps = {
-  value?: number;
-  setValue?: (newValue: number) => void;
+  value: number;
+  setValue: (newValue: number) => void;
   children: React.ReactNode;
 };
 
 const SideBarItem: React.FunctionComponent<SideBarItemProps> = (props) => {
   return (
     <div className='sidebar-icon flex flex-col gap-y-4'>
-      {props.value && (
-        <>
-          <div className='text-6xl'>
-            <span>{props.value.toString()}</span>
-          </div>
-          <div className='text-xl'>
-            <span>{props.children}</span>
-          </div>
+      <div className='text-6xl'>
+        <span>{props.value.toString()}</span>
+      </div>
+      <div className='text-xl'>
+        <span>{props.children}</span>
+      </div>
 
-          <Slider
-            defaultValue={[props.value]}
-            max={100}
-            min={1}
-            step={1}
-            onValueChange={(newValue) => {
-              props.setValue?.(newValue[0]);
-            }}></Slider>
-        </>
-      )}
+      <Slider
+        defaultValue={[props.value]}
+        max={100}
+        min={1}
+        step={1}
+        onValueChange={(newValue) => {
+          props.setValue(newValue[0]);
+        }}></Slider>
     </div>
   );
 };

@@ -7,7 +7,7 @@
 //
 
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Chart } from '../components/Chart';
 import Gauges from '../components/Gauges';
 import Graphic from '../components/Graphic';
@@ -25,6 +25,30 @@ export default function Home() {
   const { timeFrame, setTimeFrame } = useGlobalContext();
   const { result, setResult } = useGlobalContext();
   const { batteryCost, batteryEnergy, electricalCost } = useGlobalContext();
+
+  const [debouncedBatteryCost, setDebouncedBatteryCost] = useState(10);
+  useEffect(() => {
+    const delayInputTimeoutId = setTimeout(() => {
+      setDebouncedBatteryCost(batteryCost);
+    }, 500);
+    return () => clearTimeout(delayInputTimeoutId);
+  }, [batteryCost]);
+
+  const [debouncedBatteryEnergy, setDebouncedBatteryEnergy] = useState(10);
+  useEffect(() => {
+    const delayInputTimeoutId = setTimeout(() => {
+      setDebouncedBatteryEnergy(batteryEnergy);
+    }, 500);
+    return () => clearTimeout(delayInputTimeoutId);
+  }, [batteryEnergy]);
+
+  const [debouncedElectricalCost, setDebouncedElectricalCost] = useState(10);
+  useEffect(() => {
+    const delayInputTimeoutId = setTimeout(() => {
+      setDebouncedElectricalCost(electricalCost);
+    }, 500);
+    return () => clearTimeout(delayInputTimeoutId);
+  }, [electricalCost]);
 
   useEffect(() => {
     if (darkMode) document.querySelector('html')?.classList.add('dark');
@@ -51,22 +75,23 @@ export default function Home() {
   }, [timeFrame]);
 
   useEffect(() => {
-    console.log(electricalCost);
     (async () => {
       setResult(JSON.parse(JSON.stringify(initialiserResult)));
+      setTimeFrame(0);
       const newInput: Ordbocker2DB = {
         timestamp: new Date(),
-        batteryEnergy: batteryEnergy,
-        costBattery: batteryCost,
-        costGrid: electricalCost,
+        batteryEnergy: debouncedBatteryEnergy,
+        costBattery: debouncedBatteryCost,
+        costGrid: debouncedElectricalCost,
         evaluationYears: 1.0,
       };
       const newResult = await fetchResults(newInput);
-      console.log(newResult)
-      // if (newResult) setResult(newResult);
-      // else alert("There was an error with the API.")
+      console.log(newResult);
+      if (newResult) setResult(newResult);
+      else alert('There was an error with the API.');
     })();
-  }, [batteryCost, batteryEnergy, electricalCost]);
+    console.log(debouncedElectricalCost);
+  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost]);
 
   const fetchResults = async (data: Ordbocker2DB): Promise<Ordbocker4DB | undefined> => {
     try {
