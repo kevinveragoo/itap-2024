@@ -40,7 +40,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
             <div>
               <ElectricGrid className='size-24' fillColor='#06b6d4' />
-              <div className='text-cyan-500 text-2xl'>{String(result.timeseries[timeFrame].gridPower.toFixed(2)) + ' V'}</div>
+              <div className='text-cyan-500 text-2xl'>{String(result.timeseries[timeFrame].gridPower.toFixed(2)) + ' MW'}</div>
             </div>
           </div>
         </div>
@@ -51,7 +51,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
             <div>
               <PVIcon className='size-24' fillColor='#06b6d4' />
-              <div className='text-cyan-500 text-2xl'>{String(result.timeseries[timeFrame].solarPower.toFixed(2)) + ' V'}</div>
+              <div className='text-cyan-500 text-2xl'>{String(result.timeseries[timeFrame].solarPower.toFixed(2)) + ' MW'}</div>
             </div>
           </div>
         </div>
@@ -68,7 +68,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <Battery fromSOC={(result.timeseries[timeFrame - 1 > 0 ? timeFrame - 1 : 0].SOC / 100) * 96} toSOC={(result.timeseries[timeFrame].SOC / 100) * 96}></Battery>
         <div className='pl-6 pt-32 text-right'>
           <div className='text-2xl'>{String(result.timeseries[timeFrame].cellVoltage.toFixed(2)) + ' V'}</div>
-          <div className='text-2xl'>{String(result.timeseries[timeFrame].chargePower.toFixed(2)) + ' V'}</div>
+          <div className='text-2xl'>{String(result.timeseries[timeFrame].chargePower.toFixed(2)) + ' MW'}</div>
         </div>
       </div>
       <div className=' '></div>
@@ -149,7 +149,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
           <div className='flex flex-row mb-auto mx-auto pr-14 text-center'>
             <div>
               <BuildingIcon className='size-24' fillColor='#06b6d4' />
-              <div className='text-cyan-500 text-2xl'>{String(result.timeseries[timeFrame].loadDemand.toFixed(2)) + ' V'}</div>
+              <div className='text-cyan-500 text-2xl'>{String(result.timeseries[timeFrame].loadDemand.toFixed(2)) + ' MW'}</div>
             </div>
           </div>
         </div>

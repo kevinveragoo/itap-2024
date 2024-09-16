@@ -30,13 +30,13 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
         </div>
       </div>
       <div className='flex flex-col gap-y-10 my-auto'>
-        <SideBarItem value={batteryEnergy} setValue={setBatteryEnergy}>
+        <SideBarItem value={batteryEnergy} setValue={setBatteryEnergy} minValue={1} maxValue={10} stepValue={1}>
           Battery Energy (MWh)
         </SideBarItem>
-        <SideBarItem value={batteryCost} setValue={setBatteryCost}>
+        <SideBarItem value={batteryCost} setValue={setBatteryCost} minValue={50} maxValue={250} stepValue={10}>
           Battery Cost (S$/kWh)
         </SideBarItem>
-        <SideBarItem value={electricalCost} setValue={setElectricalCost}>
+        <SideBarItem value={electricalCost} setValue={setElectricalCost} minValue={1} maxValue={5} stepValue={1}>
           Grid Electricity Cost (S$/kWh)
         </SideBarItem>
       </div>
@@ -46,6 +46,9 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
 
 type SideBarItemProps = {
   value: number;
+  minValue: number;
+  maxValue: number;
+  stepValue: number;
   setValue: (newValue: number) => void;
   children: React.ReactNode;
 };
@@ -62,9 +65,9 @@ const SideBarItem: React.FunctionComponent<SideBarItemProps> = (props) => {
 
       <Slider
         defaultValue={[props.value]}
-        max={100}
-        min={1}
-        step={1}
+        max={props.maxValue}
+        min={props.minValue}
+        step={props.stepValue}
         onValueChange={(newValue) => {
           props.setValue(newValue[0]);
         }}></Slider>

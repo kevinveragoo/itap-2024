@@ -15,11 +15,11 @@ const Gauges: React.FunctionComponent<GaugesProps> = (props) => {
   return (
 
     <div className='flex flex-row items-center justify-between h-full w-full py-4 px-10'>
-      <GaugeItem label='PV Utilisation' unit=' MW' value={result.solarUtilisation} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label='PV Utilisation' unit=' %' value={result.solarUtilisation} minValue={0} maxValue={100}></GaugeItem>
       {/* <GaugeItem label='PV Cost' unit='$' value={0} minValue={0} maxValue={10}></GaugeItem> */}
-      <GaugeItem label='Battery Cost' unit='$' value={result.costBattery} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label='Electricity Cost' unit='$' value={result.costGrid} minValue={0} maxValue={10}></GaugeItem>
-      <GaugeItem label='Total Cost' unit='$' value={result.costTotal} minValue={0} maxValue={10}></GaugeItem>
+      <GaugeItem label='Battery Cost' unit='$' value={result.costBattery/1000} minValue={50} maxValue={2500}></GaugeItem>
+      <GaugeItem label='Electricity Cost' unit='$' value={result.costGrid/1000} minValue={0} maxValue={5000}></GaugeItem>
+      <GaugeItem label='Total Cost' unit='$' value={result.costTotal/1000} minValue={50} maxValue={3000}></GaugeItem>
     </div>
   );
 };
@@ -44,44 +44,36 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
           // gradient: true,
           subArcs: [
             {
-              limit: 2,
-              color: '#67e8f9',
-              showTick: true,
-              tooltip: {
-                text: 'Too low temperature!',
-              },
-              onClick: () => console.log('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'),
-              onMouseMove: () => console.log('BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'),
-              onMouseLeave: () => console.log('CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC'),
-            },
-            {
-              limit: 4,
+              limit: props.minValue + ((props.maxValue - props.minValue) / 4) * 1,
               color: '#22d3ee',
               showTick: true,
               tooltip: {
-                text: 'Low temperature!',
+                text: 'Small!',
               },
+              // onClick: () => console.log('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'),
+              // onMouseMove: () => console.log('BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'),
+              // onMouseLeave: () => console.log('CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC'),
             },
             {
-              limit: 6,
+              limit: props.minValue + ((props.maxValue - props.minValue) / 4) * 2,
               color: '#06b6d4',
               showTick: true,
               tooltip: {
-                text: 'OK temperature!',
+                text: 'Tall!',
               },
             },
             {
-              limit: 8,
+              limit: props.minValue + ((props.maxValue - props.minValue) / 4) * 3,
               color: '#0e7490',
               showTick: true,
               tooltip: {
-                text: 'High temperature!',
+                text: 'Grande!',
               },
             },
             {
               color: '#164e63',
               tooltip: {
-                text: 'Too high temperature!',
+                text: 'Venti!',
               },
             },
           ],
@@ -93,11 +85,11 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
           // elastic: true,
         }}
         labels={{
-          valueLabel: { formatTextValue: (value) => (props.unit === '$') ? '$' + value : value + props.unit },
-          tickLabels: {
-            type: 'outer',
-            ticks: [{ value: 13 }, { value: 22.5 }, { value: 32 }],
-          },
+          valueLabel: { formatTextValue: (value) => (props.unit === '$' ? '$ ' + value + 'k' : value + props.unit) },
+          // tickLabels: {
+          //   type: 'outer',
+          //   ticks: [{ value: 13 }, { value: 22.5 }, { value: 32 }],
+          // },
         }}
         value={props.value}
         minValue={props.minValue}

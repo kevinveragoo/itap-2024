@@ -46,9 +46,9 @@ type GlobalContextProviderProps = {
 export const GlobalContextProvider: React.FunctionComponent<GlobalContextProviderProps> = ({ children }) => {
   const [darkMode, setDarkMode] = useState(true);
 
-  const [batteryCost, setBatteryCost] = useState(10);
-  const [batteryEnergy, setBatteryEnergy] = useState(10);
-  const [electricalCost, setElectricalCost] = useState(10);
+  const [batteryCost, setBatteryCost] = useState(50);
+  const [batteryEnergy, setBatteryEnergy] = useState(1);
+  const [electricalCost, setElectricalCost] = useState(1);
 
   const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(initialiserResult)));
   const [timeFrame, setTimeFrame] = useState(0);
