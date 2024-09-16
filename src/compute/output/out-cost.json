@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 {"Yearly Power Cost [S$]": 3251376, "One-Off Battery Cost [S$]": 50000, "Yearly Grid Electricity Cost [S$]": 3201376, "Solar Utilization [%]": 42.329678995078}
+=======
+{"Yearly Power Cost [S$]": 3201880, "One-Off Battery Cost [S$]": 1000, "Yearly Grid Electricity Cost [S$]": 3201780, "Solar Utilization [%]": 42.29614813985687}
+>>>>>>> malvern-wip

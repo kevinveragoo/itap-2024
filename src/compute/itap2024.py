@@ -9,38 +9,56 @@ import pandas as pd
 import pathlib
 
 dict_in = {
-    'Battery Energy [MWh]': float(sys.argv[1]),
-    'Battery Cost [S$/kWh]': float(sys.argv[2]),
-    'Grid Electricity Cost [S$/kWh]': float(sys.argv[3]),
-    'Number of Years for Cost Evaluation [yr]': int(sys.argv[4]),
+    'Load Profile': sys.argv[1],
+    'Battery Energy [MWh]': float(sys.argv[2]),
+    'Battery Cost [S$/kWh]': float(sys.argv[3]),
+    'Grid Electricity Cost [S$/kWh]': float(sys.argv[4]),
+    'Number of Years for Cost Evaluation [yr]': int(sys.argv[5]),
 }
-inputFilepath_solar = pathlib.Path(sys.argv[5]).resolve()
-inputFilepath_load = pathlib.Path(sys.argv[6]).resolve()
-outputFilepath_cost = pathlib.Path(sys.argv[7]).resolve()
-outputFilepath_timeseries = pathlib.Path(sys.argv[8]).resolve()
+inputFilepath_solar = pathlib.Path(sys.argv[6]).resolve()
+inputFilepath_load = pathlib.Path(sys.argv[7]).resolve()
+outputFilepath_cost = pathlib.Path(sys.argv[8]).resolve()
+outputFilepath_timeseries = pathlib.Path(sys.argv[9]).resolve()
 
-df = pd.read_csv(
+df_solar = pd.read_csv(
     inputFilepath_solar, header=0, usecols=['Period', 'Solar Energy [kWh]'],
 )
-df['Time [h]'] = df['Period']*0.5 - 0.25
-df['Solar Power [W]'] = df['Solar Energy [kWh]']/0.5*1e3
-del df['Period'], df['Solar Energy [kWh]']
-df_s = df
+df_solar['Time [h]'] = df_solar['Period']*0.5 - 0.25
+df_solar['Solar Power [W]'] = df_solar['Solar Energy [kWh]']/0.5*1e3
+del df_solar['Period'], df_solar['Solar Energy [kWh]']
 
-with pd.ExcelFile(inputFilepath_load) as file:
-    df = pd.read_excel(file, sheet_name='Sheet1', header=0)
+if dict_in['Load Profile'] == '1':
+    with pd.ExcelFile(inputFilepath_load) as file:
+        df_load = pd.read_excel(file, sheet_name='Sheet1', header=0)
+    df_load.rename(columns={2024: '2024'}, inplace=True)
+    df_load['Time [h]'] = np.arange(0.25, 23.76, 0.5)
+    df_load['Load Power [W]'] = df_load['2024']/sum(df_load['2024'])*1e3/0.5
+    df_load = df_load[['Time [h]', 'Load Power [W]']]
 
-df.rename(columns={2024: '2024'}, inplace=True)
-df['Time [h]'] = np.arange(0.25, 23.76, 0.5)
-df['Load Power [W]'] = df['2024']/sum(df['2024'])*1e3/0.5
-df = df[['Time [h]', 'Load Power [W]']]
-df_l = df
+elif dict_in['Load Profile'] == '2':
+    df_load = pd.read_csv(inputFilepath_load, header=0)
+    df_load['Date'] = df_load['Period'].apply(lambda s: s.split(' ')[0])
+    df_load.set_index(['Date'], inplace=True)
+    d = len(df_load.index.unique())
+    df_load['Time [h]'] = list(np.arange(0.25, 23.76, 0.5))*d
+    df_load['Load Power [W]'] = df_load['kW']*1e3
+
+    # This building has installed a PV system of capacity 280 kWac,
+    # and the recorded load profile is the net demand towards the grid,
+    # so we use solar data from elsewhere to approximately correct for this.
+    kWac = 280
+    df_load['Load Power [W]'] += np.tile(df_solar['Solar Power [W]'], d)*kWac
+    df_load = df_load[['Time [h]', 'Load Power [W]']]
+    df_load = df_load.loc['21/8/2024']
+
+else:
+    raise ('No such "Load Profile" option: ' + dict_in['Load Profile'])
 
 kwh_load = 15e3
 kwh_solar = kwh_load
 
-watt_load = df_l['Load Power [W]'].values*kwh_load
-watt_solar = df_s['Solar Power [W]'].values/(sum(df_s['Solar Power [W]'])*0.5/1e3)*kwh_solar
+watt_load = df_load['Load Power [W]'].values*kwh_load
+watt_solar = df_solar['Solar Power [W]'].values/(sum(df_solar['Solar Power [W]'])*0.5/1e3)*kwh_solar
 
 # Nominal capacity: 2.9Ah
 # Nominal energy: 2.9Ah*3.6V = 10Wh
@@ -68,7 +86,7 @@ ecm.set_param(param={
     'z+ini': ocv.zn2zp(ocv.z2zn(z0)),
 })
 pdch = (lambda t: 0) if batt_fac <= 0 else spintp.interp1d(
-    df_l['Time [h]']*3600, (watt_load - watt_solar)/batt_fac,
+    df_load['Time [h]']*3600, (watt_load - watt_solar)/batt_fac,
     kind='slinear', fill_value='extrapolate',
 )
 prot = [
@@ -82,7 +100,7 @@ sol = sim.sols[1]
 pchg = -ecm.sol2dvar(sol, 'P-dch [W]')*batt_fac
 t = (sol.t-sol.t[0])/3600
 surp = spintp.interp1d(
-    df_l['Time [h]'], watt_solar - watt_load, kind='slinear', fill_value='extrapolate'
+    df_load['Time [h]'], watt_solar - watt_load, kind='slinear', fill_value='extrapolate'
 )(t)
 waste = spint.trapezoid(np.maximum(surp - pchg, 0), t)
 grid = np.maximum(pchg - surp, 0)
@@ -91,7 +109,7 @@ buy = spint.trapezoid(grid, t)
 ocv = ecm.ocv
 z = ocv.zn2z(sol.y[0])
 load = spintp.interp1d(
-    df_l['Time [h]'], watt_load, kind='slinear', fill_value='extrapolate'
+    df_load['Time [h]'], watt_load, kind='slinear', fill_value='extrapolate'
 )(t)
 solar = surp + load
 solar_used = load - grid + pchg

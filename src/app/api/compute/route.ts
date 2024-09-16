@@ -19,53 +19,28 @@ import child_process from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import csv2json from "csvtojson";
+import { profileId_BackEnd, ProfileInfo } from "@/app/enumeration/EnumerationxHashMap";
 
 const attribute_input: Ordbocker_Attribute = {
   key: "data",
   attributes: [
+    { key: "profileId", boundary: new Boundary(false, undefined, NumberRange.NonZeroPositive), isMandatory: true },
     { key: "timestamp", boundary: new Boundary(false, BoundType.DateTime), isMandatory: true },
-    { key: "batteryEnergy", boundary: new Boundary(false, undefined, NumberRange.NonZeroPositive), isMandatory: true },
-    { key: "costBattery", boundary: new Boundary(false, undefined, NumberRange.NonZeroPositive), isMandatory: true },
-    { key: "costGrid", boundary: new Boundary(false, undefined, NumberRange.NonZeroPositive), isMandatory: true },
-    { key: "evaluationYears", boundary: new Boundary(false, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "batteryEnergy", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "costBattery", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "costGrid", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "evaluationYears", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
   ],
 };
 export async function GET(request: Request) {
-  const sampleURL: URL = new URL(request.url);
-  if (sampleURL.searchParams.has("timestamp")) {
-    const DateTime = Number(sampleURL.searchParams.get("timestamp"));
-    if (!isNaN(DateTime)) {
-      const data: Ordbocker4DB | null = await PrismaHandler.getData(true);
-      if (data === null) {
-        return NextResponse.json(
-          {
-            isSuccess: false,
-            feedback: [{ key: "api", messages: ["No result found."] }],
-          },
-          { status: 200 }
-        );
-      } else {
-        const DateClock = new Date(DateTime);
-        data.timeseries = data.timeseries.filter((x: Ordbocker4DB_TimeSeries) => {
-          return x.timestamp <= DateClock;
-        });
-        return NextResponse.json(
-          {
-            isSuccess: true,
-            data: data,
-            feedback: [{ key: "api", messages: ["Result found."] }],
-          },
-          { status: 200 }
-        );
-      }
-    }
-  }
+  const data: Ordbocker4DB | null = await PrismaHandler.getData(true);
   return NextResponse.json(
     {
-      isSuccess: false,
-      feedback: [{ key: "api", messages: ["Invalid request."] }],
+      isSuccess: data !== null,
+      data: data ?? undefined,
+      feedback: [{ key: "api", messages: [data === null ? "No result found." : "Result found."] }],
     },
-    { status: 400 }
+    { status: 200 }
   );
 }
 
@@ -76,10 +51,18 @@ export async function POST(request: Request) {
     requestJSON = await request.json();
   } catch (err: any) {}
 
-  if (requestJSON !== undefined && Object.keys(requestJSON).length > 0) {
+  if (sampleURL.searchParams.size <= 1 && requestJSON !== undefined && Object.keys(requestJSON).length > 0) {
+    const isSimulationSync: boolean = sampleURL.searchParams.has("sync") ? sampleURL.searchParams.get("sync") === "1" : true;
+
     const input: Ordbocker2DB = requestJSON as Ordbocker2DB;
     const input_verified: Ordbocker_Verified = verifyinput(input, attribute_input);
-    if (input_verified.messages.length > 0) {
+
+    const profileItem: ProfileInfo | undefined = profileId_BackEnd.get(input.profileId ?? "");
+    if (profileItem === undefined) {
+      input_verified.messages.push("profileId is invalid.");
+    }
+
+    if (profileItem === undefined || input_verified.messages.length > 0) {
       return NextResponse.json(
         {
           feedback: [
@@ -91,9 +74,7 @@ export async function POST(request: Request) {
       );
     } else {
       const prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null } = await PrismaHandler.POST_DataVerifierContent();
-      const spawnInfo: { status: SimulationItem; header: string; args: string[] } | undefined = await simulation_prep(input, prepInfo);
-      const isSimulationSync: boolean = sampleURL.searchParams.has("sync") ? sampleURL.searchParams.get("sync") === "1" : true;
-
+      const spawnInfo: { status: SimulationItem; header: string; args: string[] } | undefined = await simulation_prep(input, prepInfo, profileItem);
       if (spawnInfo === undefined) {
         return NextResponse.json(
           {
@@ -132,11 +113,20 @@ export async function POST(request: Request) {
       }
     }
   }
+
+  return NextResponse.json(
+    {
+      isSuccess: false,
+      feedback: [{ key: "api", messages: ["Invalid request."] }],
+    },
+    { status: 400 }
+  );
 }
 
 async function simulation_prep(
   input: Ordbocker2DB,
-  prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null }
+  prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null },
+  profileItem: ProfileInfo
 ): Promise<{ status: SimulationItem; header: string; args: string[] } | undefined> {
   const os = require("node:os");
   const platformOS: string = os.platform();
@@ -186,12 +176,13 @@ async function simulation_prep(
       header: header,
       args: [
         EnvironmentHandler.simulation.powerflow_scriptPath,
+        input.profileId,
         String(input.batteryEnergy),
         String(input.costBattery),
         String(input.costGrid),
         String(input.evaluationYears),
-        path.join(EnvironmentHandler.simulation.profileDirectory, "20240601-IGS-Generation-Profile.csv"),
-        path.join(EnvironmentHandler.simulation.profileDirectory, "SRLP 2024.xlsx"),
+        path.join(EnvironmentHandler.simulation.profileDirectory, profileItem.solarProfile),
+        path.join(EnvironmentHandler.simulation.profileDirectory, profileItem.demandProfile),
         path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost),
         path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries),
       ],
