@@ -79,6 +79,7 @@ export default function Home() {
       setResult(JSON.parse(JSON.stringify(initialiserResult)));
       setTimeFrame(0);
       const newInput: Ordbocker2DB = {
+        profileId: '1',
         timestamp: new Date(),
         batteryEnergy: debouncedBatteryEnergy,
         costBattery: debouncedBatteryCost,

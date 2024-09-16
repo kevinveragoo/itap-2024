@@ -36,7 +36,7 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
         <SideBarItem value={batteryCost} setValue={setBatteryCost} minValue={50} maxValue={250} stepValue={10}>
           Battery Cost (S$/kWh)
         </SideBarItem>
-        <SideBarItem value={electricalCost} setValue={setElectricalCost} minValue={1} maxValue={5} stepValue={1}>
+        <SideBarItem value={electricalCost} setValue={setElectricalCost} minValue={0.1} maxValue={0.5} stepValue={0.1}>
           Grid Electricity Cost (S$/kWh)
         </SideBarItem>
       </div>

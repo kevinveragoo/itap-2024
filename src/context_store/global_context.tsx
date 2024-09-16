@@ -48,7 +48,7 @@ export const GlobalContextProvider: React.FunctionComponent<GlobalContextProvide
 
   const [batteryCost, setBatteryCost] = useState(50);
   const [batteryEnergy, setBatteryEnergy] = useState(1);
-  const [electricalCost, setElectricalCost] = useState(1);
+  const [electricalCost, setElectricalCost] = useState(0.1);
 
   const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(initialiserResult)));
   const [timeFrame, setTimeFrame] = useState(0);
