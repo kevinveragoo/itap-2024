@@ -55,7 +55,7 @@ class PrismaHandler {
       },
     });
     if (data.length > 1) {
-      for (let i = 0; i < data.length - 1; i++) {
+      for (let i = 0; i < data.length - 2; i++) {
         this.enqueueWriteRequest(
           prisma.data.delete({
             where: { id: data[i].id },

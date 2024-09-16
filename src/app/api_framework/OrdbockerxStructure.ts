@@ -13,6 +13,7 @@ export interface SimulationItem {
 }
 
 export interface Ordbocker2DB {
+  profileId: string;
   timestamp: Date;
   batteryEnergy: number;
   costBattery: number;
