@@ -36,7 +36,9 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
   const [accentColors, setAccentColors] = useState(['#ffffff', '#ffffff', '#ffffff', '#ffffff']);
 
   useEffect(() => {
-    setAccentColors([customColorClass2Hex('--accent-foreground'), customColorClass2Hex('--accent-1'), customColorClass2Hex('--accent-2'), customColorClass2Hex('--accent-3'), customColorClass2Hex('--accent-4')]);
+    setTimeout(function () {
+      setAccentColors([customColorClass2Hex('--accent-foreground'), customColorClass2Hex('--accent-1'), customColorClass2Hex('--accent-2'), customColorClass2Hex('--accent-3'), customColorClass2Hex('--accent-4')]);
+    }, 50);
   }, [darkMode]);
 
   return (

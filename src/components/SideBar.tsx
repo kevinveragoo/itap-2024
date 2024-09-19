@@ -18,7 +18,7 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
   const { electricalCost, setElectricalCost } = useGlobalContext();
 
   return (
-    <div className={props.className + '  top-0 left-0 flex flex-col bg-background text-foreground shadow-lg border-r-2 border-card'}>
+    <div className={props.className + '  top-0 left-0 flex flex-col bg-background text-foreground shadow-lg border-r-4 border-card'}>
       <div
         className='relative flex items-center p-4 w-6/6 mt-2 mb-2 mx-auto '
         onClick={() => {

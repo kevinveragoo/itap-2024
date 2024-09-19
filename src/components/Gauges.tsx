@@ -36,11 +36,13 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
   const [accentColors, setAccentColors] = useState(['#ffffff', '#ffffff', '#ffffff', '#ffffff']);
 
   useEffect(() => {
-    setAccentColors([customColorClass2Hex('--accent-foreground'), customColorClass2Hex('--accent-1'), customColorClass2Hex('--accent-2'), customColorClass2Hex('--accent-3'), customColorClass2Hex('--accent-4')]);
+    setTimeout(function () {
+      setAccentColors([customColorClass2Hex('--accent-foreground'), customColorClass2Hex('--accent-1'), customColorClass2Hex('--accent-2'), customColorClass2Hex('--accent-3'), customColorClass2Hex('--accent-4')]);
+    }, 50);
   }, [darkMode]);
 
   return (
-    <div className='w-1/5'>
+    <div className='w-1/5 text-foreground'>
       <GaugeComponent
         type='semicircle'
         arc={{
@@ -91,7 +93,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
           // elastic: true,
         }}
         labels={{
-          valueLabel: { formatTextValue: (value) => (props.unit === '$' ? '$ ' + value + 'k' : value + props.unit),  },
+          valueLabel: { formatTextValue: (value) => (props.unit === '$' ? '$ ' + value + 'k' : value + props.unit), style: { fill: darkMode ? '#fff' : '000' } },
           // tickLabels: {
           //   type: 'outer',
           //   ticks: [{ value: 13 }, { value: 22.5 }, { value: 32 }],
