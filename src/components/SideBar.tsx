@@ -4,6 +4,8 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { FaApple } from 'react-icons/fa6';
 import { useGlobalContext } from '../context_store/global_context';
+import { customColorClass2Hex } from '@/lib/utils';
+import clsx from 'clsx';
 
 type SideBarProps = {
   className?: string;
@@ -16,14 +18,14 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
   const { electricalCost, setElectricalCost } = useGlobalContext();
 
   return (
-    <div className={props.className + '  top-0 left-0 flex flex-col bg-itapGray-200 text-itapGray-800 dark:bg-itapGray-900 dark:text-itapGray-200 shadow-lg'}>
+    <div className={props.className + '  top-0 left-0 flex flex-col bg-background text-foreground shadow-lg border-r-2 border-card'}>
       <div
         className='relative flex items-center p-4 w-6/6 mt-2 mb-2 mx-auto '
         onClick={() => {
           setDarkMode((prev) => !prev);
         }}>
-        <ASTARIcon fillColor='#ffffff' className='w-16 h-16'></ASTARIcon>
-        <div className='text-xs'>
+        <ASTARIcon fillColor={darkMode ? '#ffffff' : '#000000'} className='w-16 h-16'></ASTARIcon>
+        <div className='text-xs text-black dark:text-white'>
           Institute of
           <br /> High Performance
           <br /> Computing
@@ -34,10 +36,10 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
           Battery Energy (MWh)
         </SideBarItem>
         <SideBarItem value={batteryCost} setValue={setBatteryCost} minValue={50} maxValue={250} stepValue={10}>
-          Battery Cost (S$/kWh)
+          Battery Cost ($/kWh)
         </SideBarItem>
         <SideBarItem value={electricalCost} setValue={setElectricalCost} minValue={0.1} maxValue={0.5} stepValue={0.1}>
-          Grid Electricity Cost (S$/kWh)
+          Electricity Rate ($/kWh)
         </SideBarItem>
       </div>
     </div>
@@ -56,10 +58,10 @@ type SideBarItemProps = {
 const SideBarItem: React.FunctionComponent<SideBarItemProps> = (props) => {
   return (
     <div className='sidebar-icon flex flex-col gap-y-4'>
-      <div className='text-6xl'>
+      <div className='text-4xl 2xl:text-6xl'>
         <span>{props.value.toString()}</span>
       </div>
-      <div className='text-xl'>
+      <div className='text-sm 2xl:text-xl'>
         <span>{props.children}</span>
       </div>
 

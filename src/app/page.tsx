@@ -17,6 +17,7 @@ import resolveConfig from 'tailwindcss/resolveConfig';
 import tailwindConfig from '../../tailwind.config';
 import initialiserResult from '../data/initialise.json';
 import { Ordbocker2DB, Ordbocker4DB } from './api_framework/OrdbockerxStructure';
+import { customColorClass2Hex } from '@/lib/utils';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
@@ -55,11 +56,12 @@ export default function Home() {
     else document.querySelector('html')?.classList.remove('dark');
   }, [darkMode]);
 
-  useEffect(() => {
-    console.log(fullConfig.theme.colors.gray[100]);
-    // @ts-ignore
-    console.log(fullConfig.theme.colors.itapGray[100]);
-  }, []);
+  // useEffect(() => {
+  //   console.log(fullConfig.theme.colors.gray[100]);
+  //   // @ts-ignore
+  //   console.log(fullConfig.theme.colors.accent[1]);
+  //   console.log(customColorClass2Hex('--accent-1'));
+  // }, []);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -107,16 +109,16 @@ export default function Home() {
   };
 
   return (
-    <main className='flex h-screen bg-itapGray-800'>
+    <main className='flex h-screen bg-background'>
       <SideBar className='h-screen w-1/4 min-w-64 max-w-96'></SideBar>
       <div className='pl-4 pr-4 pt-4 pb-4 flex flex-col gap-y-4 h-screen w-full'>
-        <div className='h-2/6 bg-itapGray-900 rounded-md'>
+        <div className='h-2/6 bg-card rounded-md shadow-lg'>
           <Chart></Chart>
         </div>
-        <div className='h-1/6 bg-itapGray-900 rounded-md'>
+        <div className='h-1/6 bg-card rounded-md overflow-scroll shadow-lg'>
           <Gauges></Gauges>
         </div>
-        <div className='h-3/6 bg-itapGray-900 rounded-md'>
+        <div className='h-3/6 bg-card rounded-md overflow-scroll shadow-lg'>
           <Graphic></Graphic>
         </div>
       </div>

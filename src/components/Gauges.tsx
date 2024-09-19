@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 // import GaugeComponent from 'react-gauge-component';
 import dynamic from 'next/dynamic';
 import { useGlobalContext } from '@/context_store/global_context';
+import { customColorClass2Hex } from '@/lib/utils';
 const GaugeComponent = dynamic(() => import('react-gauge-component'), { ssr: false });
 
 //Component with default values
@@ -9,17 +10,15 @@ const GaugeComponent = dynamic(() => import('react-gauge-component'), { ssr: fal
 type GaugesProps = {};
 
 const Gauges: React.FunctionComponent<GaugesProps> = (props) => {
-
   const { result, setResult } = useGlobalContext();
 
   return (
-
     <div className='flex flex-row items-center justify-between h-full w-full py-4 px-10'>
       <GaugeItem label='PV Utilisation' unit=' %' value={result.solarUtilisation} minValue={0} maxValue={100}></GaugeItem>
       {/* <GaugeItem label='PV Cost' unit='$' value={0} minValue={0} maxValue={10}></GaugeItem> */}
-      <GaugeItem label='Battery Cost' unit='$' value={result.costBattery/1000} minValue={50} maxValue={2500}></GaugeItem>
-      <GaugeItem label='Electricity Cost' unit='$' value={result.costGrid/1000} minValue={0} maxValue={5000}></GaugeItem>
-      <GaugeItem label='Total Cost' unit='$' value={result.costTotal/1000} minValue={50} maxValue={3000}></GaugeItem>
+      <GaugeItem label='Battery Cost' unit='$' value={result.costBattery / 1000} minValue={50} maxValue={2500}></GaugeItem>
+      <GaugeItem label='Electricity Cost' unit='$' value={result.costGrid / 1000} minValue={0} maxValue={5000}></GaugeItem>
+      <GaugeItem label='Total Cost' unit='$' value={result.costTotal / 1000} minValue={50} maxValue={3000}></GaugeItem>
     </div>
   );
 };
@@ -33,6 +32,13 @@ type GaugeItemProps = {
 };
 
 const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
+  const { darkMode, setDarkMode } = useGlobalContext();
+  const [accentColors, setAccentColors] = useState(['#ffffff', '#ffffff', '#ffffff', '#ffffff']);
+
+  useEffect(() => {
+    setAccentColors([customColorClass2Hex('--accent-foreground'), customColorClass2Hex('--accent-1'), customColorClass2Hex('--accent-2'), customColorClass2Hex('--accent-3'), customColorClass2Hex('--accent-4')]);
+  }, [darkMode]);
+
   return (
     <div className='w-1/5'>
       <GaugeComponent
@@ -45,7 +51,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
           subArcs: [
             {
               limit: props.minValue + ((props.maxValue - props.minValue) / 4) * 1,
-              color: '#22d3ee',
+              color: accentColors[1],
               showTick: true,
               tooltip: {
                 text: 'Small!',
@@ -56,7 +62,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
             },
             {
               limit: props.minValue + ((props.maxValue - props.minValue) / 4) * 2,
-              color: '#06b6d4',
+              color: accentColors[2],
               showTick: true,
               tooltip: {
                 text: 'Tall!',
@@ -64,14 +70,14 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
             },
             {
               limit: props.minValue + ((props.maxValue - props.minValue) / 4) * 3,
-              color: '#0e7490',
+              color: accentColors[3],
               showTick: true,
               tooltip: {
                 text: 'Grande!',
               },
             },
             {
-              color: '#164e63',
+              color: accentColors[3],
               tooltip: {
                 text: 'Venti!',
               },
@@ -79,13 +85,13 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
           ],
         }}
         pointer={{
-          color: '#345243',
+          color: 'gray',
           length: 0.8,
           width: 15,
           // elastic: true,
         }}
         labels={{
-          valueLabel: { formatTextValue: (value) => (props.unit === '$' ? '$ ' + value + 'k' : value + props.unit) },
+          valueLabel: { formatTextValue: (value) => (props.unit === '$' ? '$ ' + value + 'k' : value + props.unit),  },
           // tickLabels: {
           //   type: 'outer',
           //   ticks: [{ value: 13 }, { value: 22.5 }, { value: 32 }],
@@ -95,7 +101,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
         minValue={props.minValue}
         maxValue={props.maxValue}
       />
-      <div className='w-full text-center pb-2'>{props.label}</div>
+      <div className='w-full text-center pb-2 text-sm 2xl:text-xl'>{props.label}</div>
     </div>
   );
 };

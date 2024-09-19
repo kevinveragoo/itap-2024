@@ -5,6 +5,7 @@ import annotationPlugin from 'chartjs-plugin-annotation';
 import { useGlobalContext } from '@/context_store/global_context';
 import { time } from 'console';
 import { stringify } from 'querystring';
+import { customColorClass2Hex } from '@/lib/utils';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, annotationPlugin);
 
@@ -12,10 +13,11 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 export function Chart() {
   const { result, setResult } = useGlobalContext();
   const { timeFrame, setTimeFrame } = useGlobalContext();
+  const { darkMode, setDarkMode } = useGlobalContext();
 
   const annotation = {
     type: 'line',
-    borderColor: 'white',
+    borderColor: darkMode ? "white" : "black",
     borderWidth: 1,
     display: (ctx: { chart: { isDatasetVisible: (arg0: number) => any } }) => ctx.chart.isDatasetVisible(1),
     label: {
@@ -44,6 +46,7 @@ export function Chart() {
       title: {
         display: true,
         text: 'Profile',
+        color: "gray"
       },
       legend: {
         position: 'bottom' as const,
