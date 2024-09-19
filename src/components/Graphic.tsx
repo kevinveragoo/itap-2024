@@ -48,7 +48,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className='flex w-full h-full'>
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
             <div>
-              <ElectricGrid className='size-24' fillColor={accentColors[3]} />
+              <ElectricGrid className='size-20 mb-6' fillColor={accentColors[3]} />
               <div className='text-accent-3 text-md 2xl:text-2xl'>{String(result.timeseries[timeFrame].gridPower.toFixed(2)) + ' MW'}</div>
             </div>
           </div>

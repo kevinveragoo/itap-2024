@@ -87,7 +87,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
           ],
         }}
         pointer={{
-          color: 'gray',
+          color: darkMode ? '#9ca3af' : '#9ca3af',
           length: 0.8,
           width: 15,
           // elastic: true,
