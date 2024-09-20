@@ -79,7 +79,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
               },
             },
             {
-              color: accentColors[3],
+              color: accentColors[4],
               tooltip: {
                 text: 'Venti!',
               },
