@@ -11,7 +11,6 @@ import { time } from 'console';
 import { createContext, useContext, Dispatch, SetStateAction, useState } from 'react';
 import { Ordbocker4DB } from '../app/api_framework/OrdbockerxStructure';
 import initialiserResult from '../data/initialise.json';
-// import initialiserResult from '../data/sample.json';
 
 // A global Context for the front-end.
 
@@ -38,7 +37,6 @@ type GlobalContextProps = {
 const GlobalContext = createContext<GlobalContextProps | undefined>(undefined);
 
 // GlobalContextProvider
-// Keep it in this file, rather than top level, such as layout.tsx file because it requires "use client" for useState.
 type GlobalContextProviderProps = {
   children?: React.ReactNode;
 };

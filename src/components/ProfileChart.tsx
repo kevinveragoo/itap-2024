@@ -6,33 +6,10 @@ import { useGlobalContext } from '@/context_store/global_context';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, annotationPlugin);
 
-export function Chart() {
-  const { result, setResult } = useGlobalContext();
-  const { timeFrame, setTimeFrame } = useGlobalContext();
+export function ProfileChart() {
   const { darkMode, setDarkMode } = useGlobalContext();
 
-  const [data, setData] = useState({
-    labels: result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })),
-    datasets: [
-      {
-        label: 'Solar',
-        // data: Array.from(Array(24).keys()),
-        data: result.timeseries.map((entry) => entry.solarPower),
-        borderColor: '#facc15',
-        backgroundColor: '#7c2d12',
-        yAxisID: 'y',
-      },
-      {
-        label: 'Building Load',
-        // data: Array.from(Array(24).keys()).reverse(),
-        data: result.timeseries.map((entry) => entry.loadDemand),
-        borderColor: '#ef4444',
-        backgroundColor: '#ffffff',
-        yAxisID: 'y',
-      },
-    ],
-  });
-
+  const { result, setResult } = useGlobalContext();
   useEffect(() => {
     const labels = result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
     setData({
@@ -58,6 +35,30 @@ export function Chart() {
     });
   }, [result]);
 
+  const { timeFrame, setTimeFrame } = useGlobalContext();
+
+  const [data, setData] = useState({
+    labels: result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })),
+    datasets: [
+      {
+        label: 'Solar',
+        // data: Array.from(Array(24).keys()),
+        data: result.timeseries.map((entry) => entry.solarPower),
+        borderColor: '#facc15',
+        backgroundColor: '#7c2d12',
+        yAxisID: 'y',
+      },
+      {
+        label: 'Building Load',
+        // data: Array.from(Array(24).keys()).reverse(),
+        data: result.timeseries.map((entry) => entry.loadDemand),
+        borderColor: '#ef4444',
+        backgroundColor: '#ffffff',
+        yAxisID: 'y',
+      },
+    ],
+  });
+
   const annotation = {
     type: 'line',
     borderColor: darkMode ? 'white' : 'black',
@@ -69,7 +70,7 @@ export function Chart() {
       position: 'start',
     },
     scaleID: 'x',
-    value: result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })).length > timeFrame ? result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))[timeFrame] : "00:00",
+    value: result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })).length > timeFrame ? result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))[timeFrame] : '00:00',
   };
 
   const options = {

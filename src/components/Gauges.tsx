@@ -5,8 +5,6 @@ import { useGlobalContext } from '@/context_store/global_context';
 import { customColorClass2Hex } from '@/lib/utils';
 const GaugeComponent = dynamic(() => import('react-gauge-component'), { ssr: false });
 
-//Component with default values
-
 type GaugesProps = {};
 
 const Gauges: React.FunctionComponent<GaugesProps> = (props) => {

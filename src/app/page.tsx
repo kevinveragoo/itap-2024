@@ -7,22 +7,30 @@
 //
 
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { Chart } from '../components/Chart';
+import { useEffect, useState } from 'react';
+import { ProfileChart } from '../components/ProfileChart';
 import Gauges from '../components/Gauges';
-import Graphic from '../components/Graphic';
+import EnergyFlow from '../components/EnergyFlow';
 import SideBar from '../components/SideBar';
 import { useGlobalContext } from '../context_store/global_context';
 import resolveConfig from 'tailwindcss/resolveConfig';
 import tailwindConfig from '../../tailwind.config';
 import initialiserResult from '../data/initialise.json';
 import { Ordbocker2DB, Ordbocker4DB } from './api_framework/OrdbockerxStructure';
-import { customColorClass2Hex } from '@/lib/utils';
+import sampleResult from '../data/sample.json';
+import { BASE_URL, DEMO } from '@/lib/global_constants';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
 export default function Home() {
+  // Color theme.
   const { darkMode, setDarkMode } = useGlobalContext();
+  useEffect(() => {
+    if (darkMode) document.querySelector('html')?.classList.add('dark');
+    else document.querySelector('html')?.classList.remove('dark');
+  }, [darkMode]);
+
+  // Handle input.
   const { timeFrame, setTimeFrame } = useGlobalContext();
   const { result, setResult } = useGlobalContext();
   const { batteryCost, batteryEnergy, electricalCost } = useGlobalContext();
@@ -52,31 +60,8 @@ export default function Home() {
   }, [electricalCost]);
 
   useEffect(() => {
-    if (darkMode) document.querySelector('html')?.classList.add('dark');
-    else document.querySelector('html')?.classList.remove('dark');
-  }, [darkMode]);
-
-  // useEffect(() => {
-  //   console.log(fullConfig.theme.colors.gray[100]);
-  //   // @ts-ignore
-  //   console.log(fullConfig.theme.colors.accent[1]);
-  //   console.log(customColorClass2Hex('--accent-1'));
-  // }, []);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setTimeFrame((prev) => prev + 1);
-    }, 2000);
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (timeFrame === result.timeseries.length - 1) setTimeFrame(0);
-  }, [timeFrame]);
-
-  useEffect(() => {
+    if (DEMO) return setResult(JSON.parse(JSON.stringify(sampleResult)));
+    
     (async () => {
       setResult(JSON.parse(JSON.stringify(initialiserResult)));
       setTimeFrame(0);
@@ -94,11 +79,25 @@ export default function Home() {
       else alert('There was an error with the API.');
     })();
     console.log(debouncedElectricalCost);
-  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost]);
+  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost, setResult, setTimeFrame]);
+
+  // Timer functions.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setTimeFrame((prev) => prev + 1);
+    }, 2000);
+    return () => {
+      window.clearInterval(interval);
+    };
+  });
+
+  useEffect(() => {
+    if (timeFrame === result.timeseries.length - 1) setTimeFrame(0);
+  }, [result.timeseries.length, setTimeFrame, timeFrame]);
 
   const fetchResults = async (data: Ordbocker2DB): Promise<Ordbocker4DB | undefined> => {
     try {
-      const url: string = 'http://127.0.0.1:3000/api/compute';
+      const url: string = BASE_URL + '/api/compute';
       const response = await fetch(url, { method: 'POST', body: JSON.stringify(data) });
       const responseJSON = await response.json();
       if (response.ok) return responseJSON.data as Ordbocker4DB;
@@ -108,18 +107,25 @@ export default function Home() {
     }
   };
 
+  // useEffect(() => {
+  //   console.log(fullConfig.theme.colors.gray[100]);
+  //   // @ts-ignore
+  //   console.log(fullConfig.theme.colors.accent[1]);
+  //   console.log(customColorClass2Hex('--accent-1'));
+  // }, []);
+
   return (
     <main className='flex h-screen bg-background'>
       <SideBar className='h-screen w-1/4 min-w-64 max-w-96'></SideBar>
       <div className='pl-4 pr-4 pt-4 pb-4 flex flex-col gap-y-4 h-screen w-full'>
         <div className='h-2/6 bg-card rounded-md shadow-lg'>
-          <Chart></Chart>
+          <ProfileChart></ProfileChart>
         </div>
         <div className='h-1/6 bg-card rounded-md overflow-scroll shadow-lg'>
           <Gauges></Gauges>
         </div>
         <div className='h-3/6 bg-card rounded-md overflow-scroll shadow-lg'>
-          <Graphic></Graphic>
+          <EnergyFlow></EnergyFlow>
         </div>
       </div>
     </main>

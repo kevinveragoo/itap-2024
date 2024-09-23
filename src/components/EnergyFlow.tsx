@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import React, { useEffect, useState } from 'react';
-import { FaAnglesDown, FaAnglesUp, FaMinus } from 'react-icons/fa6';
+import { FaAnglesDown, FaAnglesUp } from 'react-icons/fa6';
 import { useGlobalContext } from '../context_store/global_context';
 import Battery from './Battery';
 import { customColorClass2Hex } from '@/lib/utils';
@@ -21,15 +21,15 @@ const BuildingIcon = (props: { fillColor: string; className?: string }) => (
   </svg>
 );
 
-const ElectricGrid = (props: { fillColor: string; className?: string }) => (
+const ElectricTowerIcon = (props: { fillColor: string; className?: string }) => (
   <svg xmlns='http://www.w3.org/2000/svg' xmlSpace='preserve' fill={props.fillColor} viewBox='0 0 297.034 297.034' {...props}>
     <path d='M234.184 130.034a8 8 0 0 0 8-8v-9h2.333a8 8 0 0 0 0-16h-54.333v-24h16v9a8 8 0 0 0 16 0v-9h2.333a8 8 0 0 0 0-16h-37.455L155.423 3.938c-.35-.586-2.215-2.455-2.807-2.808a7.999 7.999 0 0 0-10.968 2.774l-31.676 53.129H72.517a8 8 0 0 0 0 16h1.667v9a8 8 0 0 0 16 0v-9h16v24H52.517a8 8 0 0 0 0 16h1.667v9a8 8 0 0 0 16 0v-9h36v65.574l-30.752 83.898c-15.589 9.245-23.915 21.265-23.915 34.528h194c0-13.199-8.575-25.137-24.021-34.357L190.184 178.6v-65.566h36v9a8 8 0 0 0 8 8zm-85.667 115.392c-18.921 0-37.049 2.808-52.505 7.958l6.744-18.299 45.808-26.228 45.841 26.297 6.787 18.322c-15.494-5.197-33.685-8.05-52.675-8.05zm-26.333-90.243 43.951 25.084-17.812 10.15-26.139-14.946v-20.288zm-3.456 36.561 13.751 7.888-21.112 12.088 7.361-19.976zm45.928 7.9 13.689-7.838 7.382 19.925-21.071-12.087zm-33.951-58.018 43.479-23.179v48.087l-43.479-24.908zm43.479-50.308L143.59 73.034h30.594v18.284zm-25.659-67.702 19.912 33.418h-39.836l19.924-33.418zm-26.341 55.547 30.561 17.871h-30.561V79.163zm28.476 33.871-28.477 15.003v-15.003h28.477z' />
   </svg>
 );
 
-type GraphicProps = {};
+type EnergyFlowProps = {};
 
-const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
+const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
   const { darkMode, setDarkMode } = useGlobalContext();
   const { result, setResult } = useGlobalContext();
   const { timeFrame, setTimeFrame } = useGlobalContext();
@@ -48,7 +48,7 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
         <div className='flex w-full h-full'>
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
             <div>
-              <ElectricGrid className='size-20 mb-6' fillColor={accentColors[3]} />
+              <ElectricTowerIcon className='size-20 mb-6' fillColor={accentColors[3]} />
               <div className='text-accent-3 text-md 2xl:text-2xl'>{String(result.timeseries[timeFrame].gridPower.toFixed(2)) + ' MW'}</div>
             </div>
           </div>
@@ -182,4 +182,4 @@ const Graphic: React.FunctionComponent<GraphicProps> = (props) => {
   );
 };
 
-export default React.memo(Graphic);
+export default React.memo(EnergyFlow);
