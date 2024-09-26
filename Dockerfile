@@ -6,8 +6,8 @@
 #  Modified by Kevin Veragoo on 20/09/24
 #
 
-FROM node:lts-slim
-RUN apt-get update && apt-get install -y python3 python3-venv python3-pip  matplotlib scipy openpyxl pandas
+FROM node:22.9.0-slim
+RUN apt-get update && apt-get install -y python3 python3-venv python3-pip
 
 #set the working directory in container
 WORKDIR /itap2024
@@ -16,7 +16,7 @@ WORKDIR /itap2024
 COPY . .
 
 #install gpat-compute python requirements
-# RUN pip3 install -r src/compute/requirements.txt --break-system-packages
+RUN pip3 install -r src/compute/requirements.txt --break-system-packages
 
 #npm clean and install
 RUN npm ci
