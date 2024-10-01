@@ -18,7 +18,7 @@ import tailwindConfig from '../../tailwind.config';
 import initialiserResult from '../data/initialise.json';
 import { Ordbocker2DB, Ordbocker4DB } from './api_framework/OrdbockerxStructure';
 import sampleResult from '../data/sample.json';
-import { BASE_URL, DEMO } from '@/lib/global_constants';
+import { BASE_URL, DEMO, TIMESTEPSPEED } from '@/lib/global_constants';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
@@ -85,7 +85,7 @@ export default function Home() {
   useEffect(() => {
     const interval = window.setInterval(() => {
       setTimeFrame((prev) => prev + 1);
-    }, 2000);
+    }, TIMESTEPSPEED);
     return () => {
       window.clearInterval(interval);
     };

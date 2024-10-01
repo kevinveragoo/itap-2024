@@ -11,6 +11,7 @@ import { time } from 'console';
 import { createContext, useContext, Dispatch, SetStateAction, useState } from 'react';
 import { Ordbocker4DB } from '../app/api_framework/OrdbockerxStructure';
 import initialiserResult from '../data/initialise.json';
+import { BUILDING_TYPES } from '@/lib/global_constants';
 
 // A global Context for the front-end.
 
@@ -26,6 +27,12 @@ type GlobalContextProps = {
 
   electricalCost: number;
   setElectricalCost: Dispatch<SetStateAction<number>>;
+
+  buildingType: string;
+  setBuildingType: Dispatch<SetStateAction<string>>;
+
+  batteryLife: number;
+  setBatteryLife: Dispatch<SetStateAction<number>>;
 
   result: Ordbocker4DB;
   setResult: Dispatch<SetStateAction<Ordbocker4DB>>;
@@ -44,9 +51,11 @@ type GlobalContextProviderProps = {
 export const GlobalContextProvider: React.FunctionComponent<GlobalContextProviderProps> = ({ children }) => {
   const [darkMode, setDarkMode] = useState(true);
 
-  const [batteryCost, setBatteryCost] = useState(50);
-  const [batteryEnergy, setBatteryEnergy] = useState(1);
-  const [electricalCost, setElectricalCost] = useState(0.1);
+  const [batteryCost, setBatteryCost] = useState(150);
+  const [batteryEnergy, setBatteryEnergy] = useState(3);
+  const [electricalCost, setElectricalCost] = useState(0.3);
+  const [buildingType, setBuildingType] = useState(BUILDING_TYPES.length > 0 ? BUILDING_TYPES[0] : "");
+  const [batteryLife, setBatteryLife] = useState(10);
 
   const [result, setResult] = useState<Ordbocker4DB>(JSON.parse(JSON.stringify(initialiserResult)));
   const [timeFrame, setTimeFrame] = useState(0);
@@ -64,6 +73,12 @@ export const GlobalContextProvider: React.FunctionComponent<GlobalContextProvide
 
         electricalCost: electricalCost,
         setElectricalCost: setElectricalCost,
+
+        buildingType: buildingType,
+        setBuildingType: setBuildingType,
+
+        batteryLife: batteryLife,
+        setBatteryLife: setBatteryLife,
 
         result: result,
         setResult: setResult,

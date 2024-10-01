@@ -8,15 +8,16 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 
 export function ProfileChart() {
   const { darkMode, setDarkMode } = useGlobalContext();
-
+  const { buildingType, setBuildingType } = useGlobalContext();
   const { result, setResult } = useGlobalContext();
+
   useEffect(() => {
-    const labels = result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+    // const labels = result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
     setData({
       labels: result.timeseries.map((timeEntry) => new Date(timeEntry.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })),
       datasets: [
         {
-          label: 'Solar',
+          label: 'Harvested Solar Power',
           // data: Array.from(Array(24).keys()),
           data: result.timeseries.map((entry) => entry.solarPower),
           borderColor: '#facc15',
@@ -24,7 +25,7 @@ export function ProfileChart() {
           yAxisID: 'y',
         },
         {
-          label: 'Building Load',
+          label: `${buildingType} Load Power`,
           // data: Array.from(Array(24).keys()).reverse(),
           data: result.timeseries.map((entry) => entry.loadDemand),
           borderColor: '#ef4444',
@@ -33,7 +34,7 @@ export function ProfileChart() {
         },
       ],
     });
-  }, [result]);
+  }, [result, buildingType]);
 
   const { timeFrame, setTimeFrame } = useGlobalContext();
 
@@ -89,11 +90,20 @@ export function ProfileChart() {
       },
       title: {
         display: true,
-        text: 'Profile',
+        text: 'Solar and Building Load Power Profile ',
         color: 'gray',
+        font: {
+          size: 16,
+        },
       },
       legend: {
-        position: 'bottom' as const,
+        position: 'right' as const,
+        labels: {
+          usePointStyle: true,
+          font: {
+            size: 14,
+          },
+        },
       },
     },
     scales: {
@@ -101,6 +111,21 @@ export function ProfileChart() {
         type: 'linear' as const,
         display: true,
         position: 'left' as const,
+        ticks: {
+          font: {
+            size: 14,
+          },
+        },
+      },
+      x: {
+        ticks: {
+          autoSkip: false,
+          maxRotation: 90,
+          // minRotation: 90,
+          font: {
+            size: 14,
+          },
+        },
       },
     },
   };
