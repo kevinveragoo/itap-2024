@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './Battery.module.css';
+import { useGlobalContext } from '@/context_store/global_context';
+import { customColorClass2Hex } from '@/lib/utils';
 
 declare module 'react' {
-    interface CSSProperties {
-        [key: `--${string}`]: string | number
-    }
+  interface CSSProperties {
+    [key: `--${string}`]: string | number;
+  }
 }
 
 type BatteryProps = {
@@ -13,7 +15,27 @@ type BatteryProps = {
 };
 
 const Battery: React.FunctionComponent<BatteryProps> = (props) => {
-  return <div className={styles.battery} style={{ '--new-battery-soc': `${props.toSOC}%`, '--old-battery-soc': `${props.fromSOC}%` }}></div>;
+  const { darkMode, setDarkMode } = useGlobalContext();
+  const [batteryColor, setBatterColor] = useState('#ffffff');
+  const [socColor, setSocColor] = useState('#ffffff');
+  const [socGradientColor, setSocGradientColor] = useState("ffffff")
+
+  useEffect(() => {
+    setTimeout(function () {
+      setBatterColor(customColorClass2Hex('--accent-2'));
+      setSocColor(customColorClass2Hex('--accent-1'));
+      setSocGradientColor(`linear-gradient(${customColorClass2Hex('--accent-4')},${customColorClass2Hex('--accent-1')},${customColorClass2Hex('--accent-1')},${customColorClass2Hex('--accent-1')}`);
+    }, 50);
+  }, [darkMode]);
+
+  return (
+    <div>
+      <div className={styles.tip} style={{ backgroundColor: `${batteryColor}` }}></div>
+      <div className={styles.battery} style={{ border: `10px solid ${batteryColor}` }}>
+        <div className={styles.soc} style={{ backgroundColor: `${socColor}`, backgroundImage: props.toSOC > 86 ? `${socGradientColor}` : "", '--new-battery-soc': `${props.toSOC}%`, '--old-battery-soc': `${props.fromSOC}%` }}></div>
+      </div>
+    </div>
+  );
 };
 
 export default React.memo(Battery);

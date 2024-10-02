@@ -7,57 +7,125 @@
 //
 
 'use client';
-import { useEffect, useRef } from 'react';
-import { Chart } from '../components/Chart';
+import { useEffect, useState } from 'react';
+import { ProfileChart } from '../components/ProfileChart';
 import Gauges from '../components/Gauges';
-import Graphic from '../components/Graphic';
+import EnergyFlow from '../components/EnergyFlow';
 import SideBar from '../components/SideBar';
 import { useGlobalContext } from '../context_store/global_context';
 import resolveConfig from 'tailwindcss/resolveConfig';
 import tailwindConfig from '../../tailwind.config';
-
-import useInterval from '../hooks/use-interval';
-import { time } from 'console';
+import initialiserResult from '../data/initialise.json';
+import { Ordbocker2DB, Ordbocker4DB } from './api_framework/OrdbockerxStructure';
+import sampleResult from '../data/sample.json';
+import { BASE_URL, DEMO } from '@/lib/global_constants';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
 export default function Home() {
+  // Color theme.
   const { darkMode, setDarkMode } = useGlobalContext();
-  const { timeFrame, setTimeFrame } = useGlobalContext();
-  const { result, setResult } = useGlobalContext();
-
   useEffect(() => {
     if (darkMode) document.querySelector('html')?.classList.add('dark');
     else document.querySelector('html')?.classList.remove('dark');
   }, [darkMode]);
 
-  useEffect(() => {
-    console.log(fullConfig.theme.colors.gray[100]);
-    // @ts-ignore
-    console.log(fullConfig.theme.colors.itapGray[100]);
-  }, []);
+  // Handle input.
+  const { timeFrame, setTimeFrame } = useGlobalContext();
+  const { result, setResult } = useGlobalContext();
+  const { batteryCost, batteryEnergy, electricalCost } = useGlobalContext();
 
-  // https://github.com/oulfr/react-interval-hook
-  // useInterval((timeFrame, setTimeFrame) => {
-  //   if (timeFrame > result.timeseries.length)
-  // })
+  const [debouncedBatteryCost, setDebouncedBatteryCost] = useState(10);
+  useEffect(() => {
+    const delayInputTimeoutId = setTimeout(() => {
+      setDebouncedBatteryCost(batteryCost);
+    }, 500);
+    return () => clearTimeout(delayInputTimeoutId);
+  }, [batteryCost]);
+
+  const [debouncedBatteryEnergy, setDebouncedBatteryEnergy] = useState(10);
+  useEffect(() => {
+    const delayInputTimeoutId = setTimeout(() => {
+      setDebouncedBatteryEnergy(batteryEnergy);
+    }, 500);
+    return () => clearTimeout(delayInputTimeoutId);
+  }, [batteryEnergy]);
+
+  const [debouncedElectricalCost, setDebouncedElectricalCost] = useState(10);
+  useEffect(() => {
+    const delayInputTimeoutId = setTimeout(() => {
+      setDebouncedElectricalCost(electricalCost);
+    }, 500);
+    return () => clearTimeout(delayInputTimeoutId);
+  }, [electricalCost]);
 
   useEffect(() => {
-    console.log(timeFrame);
-  }, [timeFrame]);
+    if (DEMO) return setResult(JSON.parse(JSON.stringify(sampleResult)));
+    
+    (async () => {
+      setResult(JSON.parse(JSON.stringify(initialiserResult)));
+      setTimeFrame(0);
+      const newInput: Ordbocker2DB = {
+        profileId: '1',
+        timestamp: new Date(),
+        batteryEnergy: debouncedBatteryEnergy,
+        costBattery: debouncedBatteryCost,
+        costGrid: debouncedElectricalCost,
+        evaluationYears: 1.0,
+      };
+      const newResult = await fetchResults(newInput);
+      console.log(newResult);
+      if (newResult) setResult(newResult);
+      else alert('There was an error with the API.');
+    })();
+    console.log(debouncedElectricalCost);
+  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost, setResult, setTimeFrame]);
+
+  // Timer functions.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setTimeFrame((prev) => prev + 1);
+    }, 2000);
+    return () => {
+      window.clearInterval(interval);
+    };
+  });
+
+  useEffect(() => {
+    if (timeFrame === result.timeseries.length - 1) setTimeFrame(0);
+  }, [result.timeseries.length, setTimeFrame, timeFrame]);
+
+  const fetchResults = async (data: Ordbocker2DB): Promise<Ordbocker4DB | undefined> => {
+    try {
+      const url: string = BASE_URL + '/api/compute';
+      const response = await fetch(url, { method: 'POST', body: JSON.stringify(data) });
+      const responseJSON = await response.json();
+      if (response.ok) return responseJSON.data as Ordbocker4DB;
+      else throw new Error(`${response.status}`);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // useEffect(() => {
+  //   console.log(fullConfig.theme.colors.gray[100]);
+  //   // @ts-ignore
+  //   console.log(fullConfig.theme.colors.accent[1]);
+  //   console.log(customColorClass2Hex('--accent-1'));
+  // }, []);
 
   return (
-    <main className='flex flex-col h-screen bg-itapGray-800'>
-      <SideBar></SideBar>
-      <div className='pl-[25rem] pr-4 pt-4 pb-4 flex flex-col gap-y-4 h-screen w-full'>
-        <div className='h-1/2 bg-itapGray-900 rounded-md'>
-          <Chart></Chart>
+    <main className='flex h-screen bg-background'>
+      <SideBar className='h-screen w-1/4 min-w-64 max-w-96'></SideBar>
+      <div className='pl-4 pr-4 pt-4 pb-4 flex flex-col gap-y-4 h-screen w-full'>
+        <div className='h-2/6 bg-card rounded-md shadow-lg'>
+          <ProfileChart></ProfileChart>
         </div>
-        <div className='bg-itapGray-900 rounded-md'>
+        <div className='h-1/6 bg-card rounded-md overflow-scroll shadow-lg'>
           <Gauges></Gauges>
         </div>
-        <div className='h-full bg-itapGray-900 rounded-md'>
-          <Graphic></Graphic>
+        <div className='h-3/6 bg-card rounded-md overflow-scroll shadow-lg'>
+          <EnergyFlow></EnergyFlow>
         </div>
       </div>
     </main>
