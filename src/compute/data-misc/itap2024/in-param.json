@@ -1,0 +1,7 @@
+{
+"Power Load Type": "ind",
+"Total Battery Energy [MWh]": 1.0,
+"Battery Life [yr]": 1,
+"Battery Unit Cost [S$/kWh]": 1000.0,
+"Grid Electricity Rate [S$/kWh]": 0.3
+}

@@ -1,4 +1,5 @@
 import numpy as np
+import scipy.integrate as spint
 import matplotlib.pyplot as plt
 
 import time
@@ -89,3 +90,26 @@ def logistic(logit):
         
 def logit(z):
     return -np.log(1/z - 1)
+
+def solve_lin_ode_concoeff_sca(a, bt, t, u0, M=500):
+    """
+    Solve du/dt = -a*u(t) + b(t) analytically using divide and conquer
+    to avoid floating point overflow/underflow in evaluating exp(at) and exp(-at)
+    """
+    def solve(i0, i1):
+        if abs(a*(t[i1 - 1] - t[i0])) <= M:
+            exp = np.exp(a*(t[i0:i1] - t[i0]))
+            u[i0+1:i1] = spint.cumulative_trapezoid(exp*bt[i0:i1], t[i0:i1])
+            u[i0+1:i1] = (u[i0] + u[i0+1:i1])/exp[1:]
+        elif i1 - i0 == 2:
+            raise Exception(f'Gap t[{i0+1}] - t[{i0}] is too large!')
+        else:
+            im = (i0 + i1)//2
+            solve(i0, im + 1)
+            solve(im, i1)
+
+    assert len(t) >= 2
+    u = np.zeros_like(t)
+    u[0] = u0
+    solve(0, len(t))
+    return u

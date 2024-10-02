@@ -22,24 +22,25 @@ model simulation {
 
 model data {
   id               Int          @id @default(autoincrement())
-  costTotal        Float
-  costBattery      Float
-  costGrid         Float
   solarUtilisation Float
+  costBattery      Float
+  annualCostGrid   Float
+  annualCostTotal  Float
   timeseries       timeseries[]
 }
 
 model timeseries {
-  parent        data     @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  id            Int
-  timestamp     DateTime
-  loadDemand    Float
-  solarPower    Float
-  solarUtilised Float
-  gridPower     Float
-  chargePower   Float
-  cellVoltage   Float
-  SOC           Float
+  parent             data     @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id                 Int
+  timestamp          DateTime
+  loadDemand         Float
+  solarPower         Float
+  solarUtilisedPower Float
+  solarUtilisation   Float
+  gridPower          Float
+  batteryChargePower Float
+  batterySOC         Float
+  batteryCellVoltage Float
 
   @@unique([id, timestamp])
 }

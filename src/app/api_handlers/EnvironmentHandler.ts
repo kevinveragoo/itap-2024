@@ -25,9 +25,9 @@ class Environment_General {
 class Environment_Simulation {
   readonly computationDirectory: string = "src/compute";
   readonly profileDirectory: string = "src/compute/profiles";
-  readonly outputDirectory: string = "src/compute/output";
+  readonly outputDirectory: string = "src/compute/data-misc/itap2024";
   readonly output_cost: string = "out-cost.json";
-  readonly output_timeseries: string = "out-timeseries.csv";
+  readonly output_timeseries: string = "out-time-series.csv";
   readonly powerflow_scriptPath: string = "src/compute/itap2024.py";
 
   constructor() {
