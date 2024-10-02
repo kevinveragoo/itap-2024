@@ -16,17 +16,17 @@ export interface Ordbocker2DB {
   profileId: string;
   timestamp: Date;
   batteryEnergy: number;
-  costBattery: number;
-  costGrid: number;
-  evaluationYears: number;
+  batteryLife: number;
+  batteryCost: number;
+  gridCost: number;
 }
 
 export interface Ordbocker4DB {
   id: number;
-  costTotal: number;
-  costBattery: number;
-  costGrid: number;
   solarUtilisation: number;
+  costBattery: number;
+  annualCostGrid: number;
+  annualCostTotal: number;
   timeseries: Ordbocker4DB_TimeSeries[];
 }
 
@@ -34,21 +34,12 @@ export interface Ordbocker4DB_TimeSeries {
   timestamp: Date;
   loadDemand: number; // MW
   solarPower: number; // MW
-  solarUtilised: number; // MW
+  solarUtilisedPower: number; // MW
+  solarUtilisation: number; // %
   gridPower: number; // MW
-  chargePower: number; // MW
-  cellVoltage: number; // V
-  SOC: number; // %
-}
-
-export interface Ordbocker4FE extends Ordbocker4DB {
-  chart: Ordbocker4FE_Chart;
-}
-
-export interface Ordbocker4FE_Chart {
-  label: Date[];
-  loadDemand: number[]; // MW
-  solarPower: number[]; // MW
+  batteryChargePower: number; // MW
+  batterySOC: number; // V
+  batteryCellVoltage: number; // %
 }
 
 export interface Ordbocker_Attribute {

@@ -14,7 +14,8 @@ import os, pickle
 
 import pyocv
 
-from utilities import set_ax, AxPrePost, sec2t, logistic, logit
+from utilities import sec2t, logistic, logit, solve_lin_ode_concoeff_sca
+from utilities import set_ax, AxPrePost
 ax_legend_grid = AxPrePost(legend=True, grid=True)
 ax_grid = AxPrePost(grid=True)
 ax53_legend_grid = AxPrePost(figsize=[5, 3], legend=True, grid=True)
@@ -512,11 +513,12 @@ class OCP_R0:
             I/(p['Qmax+ [Ah]']*3600),
         ])
 
-    def int_dydt(self, t, y0=None, I=0., U=None, Ucut=[-np.inf, np.inf], Icut=None):
+    def int_dydt(self, t, y0=None, *, I=None, U=None, P=None, Ucut=None, Icut=None):
         y0 = [self.parameters[(k + 'ini') if ' [' not in k else 'ini ['.join(k.split(' ['))]
               for k in self.state_vars] if y0 is None else y0
         y0 = np.array(y0).reshape(2, 1)
 
+        assert (U is None) and (P is None)
         It = I if callable(I) or I is None else lambda t: I
         
         I = It(t)
@@ -528,7 +530,7 @@ class OCP_R0:
         y = y0 + y / (np.array([p['N/P'], 1])*p['Qmax+ [Ah]']*3600).reshape(2, 1)
 
         sol = spint._ivp.ivp.OdeResult()
-        sol.It, sol.Ucut, sol.dvars = It, Ucut, {}
+        sol.It, sol.dvars = It, {}
         
         otbd = ((y[0] < 0) | (y[0] > 1)
                 | (y[1] < 0) | (y[1] > 1))
@@ -1213,11 +1215,12 @@ class OCP_R0RC(OCP_R0):
             (I - y[2])/p['tau1 [s]'],
         ])
 
-    def int_dydt(self, t, y0=None, I=0., U=None, Ucut=[-np.inf, np.inf], Icut=None):
+    def int_dydt(self, t, y0=None, *, I=None, U=None, P=None, Ucut=None, Icut=None):
         y0 = [self.parameters[(k + 'ini') if ' [' not in k else 'ini ['.join(k.split(' ['))]
               for k in self.state_vars] if y0 is None else y0
         y0 = np.array(y0).reshape(3, 1)
 
+        assert (U is None) and (P is None)
         It = I if callable(I) or I is None else lambda t: I
         
         I = It(t)
@@ -1225,13 +1228,11 @@ class OCP_R0RC(OCP_R0):
         y = np.vstack([
             spint.cumulative_trapezoid(-I, t, initial=0),
             spint.cumulative_trapezoid(I, t, initial=0),
-            spint.cumulative_trapezoid(I*np.exp(t/p['tau1 [s]']), t, initial=0),
         ])
-        y[:2] = y0[:2] + y[:2] / (np.array([p['N/P'], 1])*p['Qmax+ [Ah]']*3600).reshape(2, 1)
-        y[2] = (y0[2] + y[2]/p['tau1 [s]'])*np.exp(-t/p['tau1 [s]'])
+        y = y0[:2] + y/(np.array([p['N/P'], 1])*p['Qmax+ [Ah]']*3600).reshape(2, 1)
 
         sol = spint._ivp.ivp.OdeResult()
-        sol.It, sol.Ucut, sol.dvars = It, Ucut, {}
+        sol.It, sol.dvars = It, {}
         
         otbd = ((y[0] < p['U- [V]'].zmin) | (y[0] > p['U- [V]'].zmax)
                 | (y[1] < p['U+ [V]'].zmin) | (y[1] > p['U+ [V]'].zmax))
@@ -1240,7 +1241,11 @@ class OCP_R0RC(OCP_R0):
             sol.t, sol.y, sol.I = t[:ind], y[:, :ind], I[:ind]
         else:
             sol.t, sol.y, sol.I = t, y, I
-        
+
+        sol.y = np.vstack([
+            sol.y,
+            solve_lin_ode_concoeff_sca(1/p['tau1 [s]'], I/p['tau1 [s]'], sol.t, y0[2])
+        ])
         sol.U = self.sol2dvar(sol, 'Uterm [V]')
         return sol
 
@@ -1468,7 +1473,7 @@ class ButlerVolmer:
         assert count <= maxite, (eta, Crate, x, (self.Crate0, self.alpha))
         return eta
 
-    def inv_bisec(self, Crate, x, T=T0, tol=1e-4):
+    def inv_bisec(self, Crate, x, T=T0, tol=1e-3):
         Crate, x, T = np.array(Crate), np.array(x), np.array(T)
         etal = np.where(Crate >= 0, 0, -2)
         etar = np.where(Crate >= 0, 2, 0)
@@ -2198,6 +2203,7 @@ class Objective():
         
         self.eval = 0
         self.opt = []
+        self.all = []
         
     def __call__(self, p, *pargs, **kwargs):
         try:
@@ -2207,14 +2213,15 @@ class Objective():
             
         self.eval += 1
         print(f'#eval={self.eval} done.', end='\r')
+        self.all.append({'n': self.eval, 'p': p, 'v': v, 'info': self.f.info})
         
         if v in (np.nan, np.inf):
-            # print(self.npv2str(self.eval, p, v))
+            # print(self.npv2str(self.eval, p, v, self.f.info))
             print(v, end=' '*20 + '\r')
             v = np.inf
         elif (self.opt == []) or (v < self.opt[-1]['v']):
             print(self.npv2str(self.eval, p, v, self.f.info), file=self.file)
-            self.opt.append({'n': self.eval, 'p': p, 'v': v, 'info': self.f.info})
+            self.opt.append(self.all[-1])
         
         return v
 

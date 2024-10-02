@@ -6,14 +6,13 @@ type APIProps = {};
 
 const API: React.FunctionComponent<APIProps> = (props) => {
   const [data, setData] = useState<Ordbocker2DB>({
-    profileId: "1",
+    profileId: "res",
     timestamp: new Date(),
     batteryEnergy: 1.0,
-    costBattery: 1.0,
-    costGrid: 1.0,
-    evaluationYears: 10.0,
+    batteryLife: 1.0,
+    batteryCost: 1000.0,
+    gridCost: 0.3,
   });
-  const [isChanged, setIsChanged] = useState<boolean>(false);
   const [POSTresponseBody, setPOSTResponseBody] = useState<string>("EMPTY");
   const [GETresponseBody, setGETResponseBody] = useState<string>("EMPTY");
 
@@ -35,34 +34,45 @@ const API: React.FunctionComponent<APIProps> = (props) => {
     return () => clearInterval(intervalGET);
   }, []);
 
-  useEffect(() => {
-    const intervalPOST = setInterval(async () => {
-      if (isChanged) {
-        setIsChanged(false);
-        const sendingData: Ordbocker2DB = structuredClone(data);
-        sendingData.timestamp = new Date();
-        try {
-          const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
-          const responseAPI: Response = await fetch(BASE_API_URL + "compute", {
-            method: "POST",
-            body: JSON.stringify(sendingData),
-          });
-          const body: any = await responseAPI.json();
-          setPOSTResponseBody(responseAPI.ok ? JSON.stringify(body) : JSON.stringify(body.feedback));
-        } catch (error) {
-          console.log(error);
-          setPOSTResponseBody("ERROR");
-        }
-      }
-    }, 1000);
-    return () => clearInterval(intervalPOST);
-  }, []);
-
-  const textBoxChangeHandler: ChangeEventHandler<HTMLInputElement> = (event) => {
+  const textBoxChangeHandler: ChangeEventHandler<HTMLInputElement> = async (event) => {
     const name: string = event.currentTarget.id;
-    const value: string = event.currentTarget.value.toUpperCase();
-    setData((prev) => ({ ...prev, [name]: value }));
-    setIsChanged(true);
+    const value: string = event.currentTarget.value;
+    const sendingData: Ordbocker2DB = structuredClone(data);
+    switch (name) {
+      case "profileId":
+        sendingData.profileId = value;
+        break;
+      case "batteryEnergy":
+        sendingData.batteryEnergy = Number(value);
+        break;
+      case "batteryLife":
+        sendingData.batteryLife = Number(value);
+        break;
+      case "batteryCost":
+        sendingData.batteryCost = Number(value);
+        break;
+      case "gridCost":
+        sendingData.gridCost = Number(value);
+        break;
+    }
+    setData(sendingData);
+  };
+
+  const POSTHandler = async () => {
+    try {
+      const BASE_API_URL: string = "http://127.0.0.1:3000/api/";
+      (async () => {
+        const responseAPI: Response = await fetch(BASE_API_URL + "compute", {
+          method: "POST",
+          body: JSON.stringify(data),
+        });
+        const body: any = await responseAPI.json();
+        setPOSTResponseBody(responseAPI.ok ? JSON.stringify(body) : JSON.stringify(body.feedback));
+      })();
+    } catch (error) {
+      console.log(error);
+      setPOSTResponseBody("ERROR");
+    }
   };
 
   return (
@@ -75,7 +85,7 @@ const API: React.FunctionComponent<APIProps> = (props) => {
             type="text"
             value={data.profileId}
             onChange={textBoxChangeHandler}
-            className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
+            className="text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
           />
         </div>
       </div>
@@ -92,12 +102,24 @@ const API: React.FunctionComponent<APIProps> = (props) => {
         </div>
       </div>
       <div className="flex flex-col items-start">
+        <p className="text-sm">Battery Life (years)</p>
+        <div className="w-full grid grid-rows-1 grid-cols-1">
+          <input
+            id="batteryLife"
+            type="text"
+            value={data.batteryLife}
+            onChange={textBoxChangeHandler}
+            className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col items-start">
         <p className="text-sm">Battery Cost (S$/kWh)</p>
         <div className="w-full grid grid-rows-1 grid-cols-1">
           <input
-            id="costBattery"
+            id="batteryCost"
             type="text"
-            value={data.costBattery}
+            value={data.batteryCost}
             onChange={textBoxChangeHandler}
             className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
           />
@@ -107,26 +129,22 @@ const API: React.FunctionComponent<APIProps> = (props) => {
         <p className="text-sm">Grid Electricity Cost (S$/kWh)</p>
         <div className="w-full grid grid-rows-1 grid-cols-1">
           <input
-            id="costGrid"
+            id="gridCost"
             type="text"
-            value={data.costGrid}
+            value={data.gridCost}
             onChange={textBoxChangeHandler}
             className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
           />
         </div>
       </div>
-      <div className="flex flex-col items-start">
-        <p className="text-sm">Evaluation (Years)</p>
-        <div className="w-full grid grid-rows-1 grid-cols-1">
-          <input
-            id="evaluationYears"
-            type="text"
-            value={data.evaluationYears}
-            onChange={textBoxChangeHandler}
-            className="uppercase text-black w-full rounded-md text-sm text-wrap p-1.5 border-2 outline-0 ring-0 ring-sky-400 border-gray-250 focus:ring-2 self-center justify-self-start"
-          />
-        </div>
-      </div>
+      <button
+        id={"POSTButton"}
+        type="button"
+        className="bg-white text-black justify-center rounded-md min-w-20 p-2 text-sm font-semibold ring-1 ring-inset ring-myoutline shadow-sm"
+        onClick={POSTHandler}
+      >
+        POST
+      </button>
       <div className="flex flex-col items-start">
         <p className="text-sm">POST API Response</p>
         <p className="text-sm">{POSTresponseBody}</p>

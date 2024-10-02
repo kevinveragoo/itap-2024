@@ -1,35 +1,26 @@
 export const dynamic = "force-dynamic";
 import { Boundary, BoundType, NumberRange } from "@/app/api_framework/Numerics";
-import {
-  Ordbocker2DB,
-  Ordbocker4DB,
-  Ordbocker4FE_Chart,
-  Ordbocker4DB_TimeSeries,
-  Ordbocker4FE,
-  Ordbocker_Attribute,
-  Ordbocker_Verified,
-  SimulationItem,
-} from "@/app/api_framework/OrdbockerxStructure";
+import { Ordbocker2DB, Ordbocker4DB, Ordbocker4DB_TimeSeries, Ordbocker_Attribute, Ordbocker_Verified, SimulationItem } from "@/app/api_framework/OrdbockerxStructure";
 import { verifyinput } from "@/app/api_framework/OrdbockerxUtils";
 import prisma from "@/app/api_framework/PrismaClient";
 import EnvironmentHandler from "@/app/api_handlers/EnvironmentHandler";
 import PrismaHandler from "@/app/api_handlers/PrismaHandler";
+import { profileId_BackEnd } from "@/app/enumeration/EnumerationxHashMap";
+import csv2json from "csvtojson";
 import { NextResponse } from "next/server";
 import child_process from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import csv2json from "csvtojson";
-import { profileId_BackEnd, ProfileInfo } from "@/app/enumeration/EnumerationxHashMap";
 
 const attribute_input: Ordbocker_Attribute = {
   key: "data",
   attributes: [
-    { key: "profileId", boundary: new Boundary(false, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "profileId", boundary: new Boundary(false, BoundType.StringStrict, undefined), isMandatory: true },
     { key: "timestamp", boundary: new Boundary(false, BoundType.DateTime), isMandatory: true },
     { key: "batteryEnergy", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
-    { key: "costBattery", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
-    { key: "costGrid", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
-    { key: "evaluationYears", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "batteryLife", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "batteryCost", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "gridCost", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
   ],
 };
 export async function GET(request: Request) {
@@ -57,12 +48,11 @@ export async function POST(request: Request) {
     const input: Ordbocker2DB = requestJSON as Ordbocker2DB;
     const input_verified: Ordbocker_Verified = verifyinput(input, attribute_input);
 
-    const profileItem: ProfileInfo | undefined = profileId_BackEnd.get(input.profileId ?? "");
-    if (profileItem === undefined) {
+    if (!profileId_BackEnd.includes(input.profileId)) {
       input_verified.messages.push("profileId is invalid.");
     }
 
-    if (profileItem === undefined || input_verified.messages.length > 0) {
+    if (input_verified.messages.length > 0) {
       return NextResponse.json(
         {
           feedback: [
@@ -74,7 +64,7 @@ export async function POST(request: Request) {
       );
     } else {
       const prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null } = await PrismaHandler.POST_DataVerifierContent();
-      const spawnInfo: { status: SimulationItem; header: string; args: string[] } | undefined = await simulation_prep(input, prepInfo, profileItem);
+      const spawnInfo: { status: SimulationItem; header: string; args: string[] } | undefined = await simulation_prep(input, prepInfo);
       if (spawnInfo === undefined) {
         return NextResponse.json(
           {
@@ -84,7 +74,7 @@ export async function POST(request: Request) {
           { status: 403 }
         );
       } else if (isSimulationSync) {
-        const result: Ordbocker4FE | null = await simulate_sync(spawnInfo);
+        const result: Ordbocker4DB | null = await simulate_sync(spawnInfo);
         return NextResponse.json(
           {
             isSuccess: result !== null,
@@ -125,8 +115,7 @@ export async function POST(request: Request) {
 
 async function simulation_prep(
   input: Ordbocker2DB,
-  prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null },
-  profileItem: ProfileInfo
+  prepInfo: { data: Ordbocker4DB[]; status: SimulationItem | null }
 ): Promise<{ status: SimulationItem; header: string; args: string[] } | undefined> {
   const os = require("node:os");
   const platformOS: string = os.platform();
@@ -174,25 +163,15 @@ async function simulation_prep(
             },
           })),
       header: header,
-      args: [
-        EnvironmentHandler.simulation.powerflow_scriptPath,
-        input.profileId,
-        String(input.batteryEnergy),
-        String(input.costBattery),
-        String(input.costGrid),
-        String(input.evaluationYears),
-        path.join(EnvironmentHandler.simulation.profileDirectory, profileItem.solarProfile),
-        path.join(EnvironmentHandler.simulation.profileDirectory, profileItem.demandProfile),
-        path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_cost),
-        path.join(EnvironmentHandler.simulation.outputDirectory, EnvironmentHandler.simulation.output_timeseries),
-      ],
+      args: [EnvironmentHandler.simulation.powerflow_scriptPath, input.profileId, String(input.batteryEnergy), String(input.batteryLife), String(input.batteryCost), String(input.gridCost)],
     };
   } else {
     return undefined;
   }
 }
 
-async function simulate_sync(spawnInfo: { status: SimulationItem; header: string; args: string[] }): Promise<Ordbocker4FE | null> {
+async function simulate_sync(spawnInfo: { status: SimulationItem; header: string; args: string[] }): Promise<Ordbocker4DB | null> {
+  console.log(spawnInfo.args);
   child_process.execSync(
     spawnInfo.header +
       " " +
@@ -215,25 +194,25 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
   ).map((x: { [key: string]: any }) => {
     return {
       timestamp: new Date(standardDate.getTime() + Number(x["Time [h]"]) * 60 * 60 * 1000),
-      loadDemand: Number(x["Load Demand [MW]"]),
+      loadDemand: Number(x["Load Power [MW]"]),
       solarPower: Number(x["Solar Power [MW]"]),
-      solarUtilised: Number(x["Solar Utilized [MW]"]),
+      solarUtilisedPower: Number(x["Utilized Solar Power [MW]"]),
+      solarUtilisation: Number(x["Solar Utilization [%]"]),
       gridPower: Number(x["Grid Power [MW]"]),
-      chargePower: Number(x["Charge Power [MW]"]),
-      cellVoltage: Number(x["Cell Voltage [V]"]),
-      SOC: Number(x["State of Charge [%]"]),
+      batteryChargePower: Number(x["Battery Charging Power [MW]"]),
+      batterySOC: Number(x["Battery State of Charge [%]"]),
+      batteryCellVoltage: Number(x["Battery Cell Voltage [V]"]),
     };
   });
   //const chart: Ordbocker4DB_Chart =;
-
   await prisma.$connect();
   const responses = await prisma.$transaction([
     prisma.data.create({
       data: {
-        costTotal: computedCost["Yearly Power Cost [S$]"],
+        solarUtilisation: computedCost["Avg Solar Utilization [%]"],
         costBattery: computedCost["One-Off Battery Cost [S$]"],
-        costGrid: computedCost["Yearly Grid Electricity Cost [S$]"],
-        solarUtilisation: computedCost["Solar Utilization [%]"],
+        annualCostGrid: computedCost["Yearly Grid Electricity Cost [S$]"],
+        annualCostTotal: computedCost["Yearly Total Power Cost [S$]"],
         timeseries: {
           create: timeseries,
         },
@@ -256,8 +235,7 @@ async function simulate_sync(spawnInfo: { status: SimulationItem; header: string
   ]);
   await prisma.$disconnect();
 
-  const response: Ordbocker4DB | null = responses[0] as Ordbocker4DB | null;
-  return response === null ? null : Convert_4DB2FE(response);
+  return responses[0] as Ordbocker4DB;
 }
 
 async function simulate_async(spawnInfo: { status: SimulationItem; header: string; args: string[] }) {
@@ -301,23 +279,24 @@ async function simulate_async(spawnInfo: { status: SimulationItem; header: strin
     ).map((x: { [key: string]: any }) => {
       return {
         timestamp: new Date(standardDate.getTime() + Number(x["Time [h]"]) * 60 * 60 * 1000),
-        loadDemand: Number(x["Load Demand [MW]"]),
+        loadDemand: Number(x["Load Power [MW]"]),
         solarPower: Number(x["Solar Power [MW]"]),
-        solarUtilised: Number(x["Solar Utilized [MW]"]),
+        solarUtilisedPower: Number(x["Utilized Solar Power [MW]"]),
+        solarUtilisation: Number(x["Solar Utilization [%]"]),
         gridPower: Number(x["Grid Power [MW]"]),
-        chargePower: Number(x["Charge Power [MW]"]),
-        cellVoltage: Number(x["Cell Voltage [V]"]),
-        SOC: Number(x["State of Charge [%]"]),
+        batteryChargePower: Number(x["Battery Charging Power [MW]"]),
+        batterySOC: Number(x["Battery State of Charge [%]"]),
+        batteryCellVoltage: Number(x["Battery Cell Voltage [V]"]),
       };
     });
 
     PrismaHandler.enqueueWriteRequest(
       prisma.data.create({
         data: {
-          costTotal: computedCost["Yearly Power Cost [S$]"],
+          solarUtilisation: computedCost["Avg Solar Utilization [%]"],
           costBattery: computedCost["One-Off Battery Cost [S$]"],
-          costGrid: computedCost["Yearly Grid Electricity Cost [S$]"],
-          solarUtilisation: computedCost["Solar Utilization [%]"],
+          annualCostGrid: computedCost["Yearly Grid Electricity Cost [S$]"],
+          annualCostTotal: computedCost["Yearly Total Power Cost [S$]"],
           timeseries: {
             create: timeseries,
           },
@@ -337,7 +316,7 @@ async function simulate_async(spawnInfo: { status: SimulationItem; header: strin
     );
   });
 }
-
+/*
 function Convert_4DB2FE(input: Ordbocker4DB): Ordbocker4FE {
   const standardDate: Date = new Date();
   standardDate.setHours(0);
@@ -395,3 +374,4 @@ function Convert_4DB2FE(input: Ordbocker4DB): Ordbocker4FE {
     chart: charts,
   };
 }
+*/
