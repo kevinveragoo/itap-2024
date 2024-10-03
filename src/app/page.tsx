@@ -88,7 +88,7 @@ export default function Home() {
       else alert('There was an error with the API.');
     })();
     console.log(debouncedElectricalCost);
-  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost, buildingType, setResult, setTimeFrame]);
+  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost, buildingType, setResult, setTimeFrame, debouncedBatteryLife]);
 
   // Timer functions.
   useEffect(() => {
