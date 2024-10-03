@@ -13,10 +13,10 @@ const Gauges: React.FunctionComponent<GaugesProps> = (props) => {
 
   return (
     <div className='flex flex-row items-center justify-between h-full w-full py-4 px-10'>
-      <GaugeItem label='Solar Utilisation' unit=' %' value={result.timeseries[timeFrame].solarUtilisation} minValue={0} maxValue={100}></GaugeItem>
-      <GaugeItem label='Battery Cell Voltage' unit='%' value={result.timeseries[timeFrame].batteryCellVoltage} minValue={2.5} maxValue={4.2}></GaugeItem>
+      <GaugeItem label='Solar Utilisation' unit=' %' value={Number(result.timeseries[timeFrame].solarUtilisation.toFixed(0))} minValue={0} maxValue={100}></GaugeItem>
+      <GaugeItem label='Battery Cell Voltage' unit='V' value={result.timeseries[timeFrame].batteryCellVoltage} minValue={2.5} maxValue={4.2}></GaugeItem>
       <GaugeItem label='Battery Charging Power' unit='MW' value={result.timeseries[timeFrame].batteryChargePower} minValue={-1.5} maxValue={1.5}></GaugeItem>
-      <GaugeItem label='Battery State Of Charge' unit='V' value={result.timeseries[timeFrame].batterySOC} minValue={0} maxValue={100}></GaugeItem>
+      <GaugeItem label='Battery State Of Charge' unit='%' value={Number(result.timeseries[timeFrame].batterySOC.toFixed(0))} minValue={0} maxValue={100}></GaugeItem>
     </div>
   );
 };
