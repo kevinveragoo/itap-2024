@@ -119,7 +119,7 @@ export function ProfileChart() {
       },
       x: {
         ticks: {
-          autoSkip: false,
+          autoSkip: true,
           maxRotation: 90,
           // minRotation: 90,
           font: {

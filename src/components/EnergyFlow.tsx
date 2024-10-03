@@ -74,11 +74,11 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
       <div className=' '></div>
       <div className=' '></div>
       <div className='flex mt-auto pl-2 col-span-2 row-span-11'>
-        <Battery fromSOC={(result.timeseries[timeFrame - 1 > 0 ? timeFrame - 1 : 0].SOC / 100) * 96} toSOC={(result.timeseries[timeFrame].SOC / 100) * 96}></Battery>
+        <Battery fromSOC={(result.timeseries[timeFrame - 1 > 0 ? timeFrame - 1 : 0].batterySOC / 100) * 96} toSOC={(result.timeseries[timeFrame].batterySOC / 100) * 96}></Battery>
         <div className='pl-6 pt-32 text-right'>
-          <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].cellVoltage.toFixed(2)) + ' V'}</div>
-          <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].chargePower.toFixed(2)) + ' MW'}</div>
-          <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].SOC.toFixed(0)) + ' %'}</div>
+          {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryCellVoltage.toFixed(2)) + ' V'}</div> */}
+          {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) + ' MW'}</div> */}
+          <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batterySOC.toFixed(0)) + ' %'}</div>
         </div>
       </div>
       <div className=' '></div>
@@ -137,9 +137,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto pl-14 h-full flex'>
             <div className='mx-auto h-full w-4 bg-accent-3'></div>
-            <FaAnglesDown className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].chargePower.toFixed(2)) > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].chargePower.toFixed(2)) < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].chargePower.toFixed(2)) === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>

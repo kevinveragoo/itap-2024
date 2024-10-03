@@ -19,6 +19,7 @@ import initialiserResult from '../data/initialise.json';
 import { Ordbocker2DB, Ordbocker4DB } from './api_framework/OrdbockerxStructure';
 import sampleResult from '../data/sample.json';
 import { BASE_URL, DEMO, TIMESTEPSPEED } from '@/lib/global_constants';
+import InfoCards from '@/components/InfoCards';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
@@ -33,7 +34,7 @@ export default function Home() {
   // Handle input.
   const { timeFrame, setTimeFrame } = useGlobalContext();
   const { result, setResult } = useGlobalContext();
-  const { batteryCost, batteryEnergy, electricalCost } = useGlobalContext();
+  const { batteryCost, batteryEnergy, electricalCost, buildingType, batteryLife } = useGlobalContext();
 
   const [debouncedBatteryCost, setDebouncedBatteryCost] = useState(10);
   useEffect(() => {
@@ -59,6 +60,14 @@ export default function Home() {
     return () => clearTimeout(delayInputTimeoutId);
   }, [electricalCost]);
 
+ const [debouncedBatteryLife, setDebouncedBatteryLife] = useState(10);
+ useEffect(() => {
+   const delayInputTimeoutId = setTimeout(() => {
+     setDebouncedElectricalCost(batteryLife);
+   }, 500);
+   return () => clearTimeout(delayInputTimeoutId);
+ }, [batteryLife]);
+
   useEffect(() => {
     if (DEMO) return setResult(JSON.parse(JSON.stringify(sampleResult)));
     
@@ -66,12 +75,12 @@ export default function Home() {
       setResult(JSON.parse(JSON.stringify(initialiserResult)));
       setTimeFrame(0);
       const newInput: Ordbocker2DB = {
-        profileId: '1',
+        profileId: buildingType === 'Residential' ? 'res' : 'ind',
         timestamp: new Date(),
         batteryEnergy: debouncedBatteryEnergy,
-        costBattery: debouncedBatteryCost,
-        costGrid: debouncedElectricalCost,
-        evaluationYears: 1.0,
+        batteryCost: debouncedBatteryCost,
+        gridCost: debouncedElectricalCost,
+        batteryLife: debouncedBatteryLife,
       };
       const newResult = await fetchResults(newInput);
       console.log(newResult);
@@ -79,7 +88,7 @@ export default function Home() {
       else alert('There was an error with the API.');
     })();
     console.log(debouncedElectricalCost);
-  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost, setResult, setTimeFrame]);
+  }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost, buildingType, setResult, setTimeFrame]);
 
   // Timer functions.
   useEffect(() => {
@@ -124,8 +133,11 @@ export default function Home() {
         <div className='h-1/6 bg-card rounded-md overflow-scroll shadow-lg'>
           <Gauges></Gauges>
         </div>
-        <div className='h-3/6 bg-card rounded-md overflow-scroll shadow-lg'>
+        <div className='h-2/6 bg-card rounded-md overflow-scroll shadow-lg'>
           <EnergyFlow></EnergyFlow>
+        </div>
+        <div className='h-1/6 bg-card rounded-md overflow-scroll shadow-lg'>
+          <InfoCards></InfoCards>
         </div>
       </div>
     </main>

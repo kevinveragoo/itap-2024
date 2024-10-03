@@ -24,7 +24,7 @@ const Battery: React.FunctionComponent<BatteryProps> = (props) => {
     setTimeout(function () {
       setBatterColor(customColorClass2Hex('--accent-2'));
       setSocColor(customColorClass2Hex('--accent-1'));
-      setSocGradientColor(`linear-gradient(${customColorClass2Hex('--accent-4')},${customColorClass2Hex('--accent-1')},${customColorClass2Hex('--accent-1')},${customColorClass2Hex('--accent-1')}`);
+      setSocGradientColor(`linear-gradient(${customColorClass2Hex('--accent-3')},${customColorClass2Hex('--accent-1')},${customColorClass2Hex('--accent-1')},${customColorClass2Hex('--accent-1')}`);
     }, 50);
   }, [darkMode]);
 
@@ -32,7 +32,7 @@ const Battery: React.FunctionComponent<BatteryProps> = (props) => {
     <div>
       <div className={styles.tip} style={{ backgroundColor: `${batteryColor}` }}></div>
       <div className={styles.battery} style={{ border: `10px solid ${batteryColor}` }}>
-        <div className={styles.soc} style={{ backgroundColor: `${socColor}`, backgroundImage: props.toSOC > 86 ? `${socGradientColor}` : "", '--new-battery-soc': `${props.toSOC}%`, '--old-battery-soc': `${props.fromSOC}%` }}></div>
+        <div className={styles.soc} style={{ backgroundColor: `${socColor}`, backgroundImage: props.toSOC > 80 ? `${socGradientColor}` : "", '--new-battery-soc': `${props.toSOC}%`, '--old-battery-soc': `${props.fromSOC}%` }}></div>
       </div>
     </div>
   );
