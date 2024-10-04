@@ -2,11 +2,11 @@
   position: relative;
   /* margin: 0 auto; */
   margin: 0;
-  margin-top: 30px;
-  width: 120px;
-  border: 10px solid #06b6d4;
-  height: 300px;
-  border-radius: 15px;
+  margin-top: 20px;
+  width: 80px;
+  /* border: 4px solid #dbf7fc; */
+  height: 200px;
+  border-radius: 10px;
 }
 
 .soc {
@@ -14,7 +14,7 @@
   position: absolute;
   bottom: 6px;
   left: 6px;
-  width: 88px;
+  width: 54px;
   background-color: cyan;
   border-radius: 5px;
   animation: full 1s linear;
@@ -24,13 +24,13 @@
 
 .tip {
   position: relative;
-  margin-top: 30px;
+  /* margin-top: 26px; */
 
   content: '';
-  left: 35px;
-  top: 25px;
-  width: 50px;
-  height: 15px;
+  left: 26px;
+  top: 18px;
+  width: 30px;
+  height: 8px;
   background-color: #06b6d4;
   border-top-right-radius: 90px;
   border-top-left-radius: 90px;

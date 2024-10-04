@@ -31,7 +31,7 @@ const Battery: React.FunctionComponent<BatteryProps> = (props) => {
   return (
     <div>
       <div className={styles.tip} style={{ backgroundColor: `${batteryColor}` }}></div>
-      <div className={styles.battery} style={{ border: `10px solid ${batteryColor}` }}>
+      <div className={styles.battery} style={{ border: `7px solid ${batteryColor}` }}>
         <div className={styles.soc} style={{ backgroundColor: `${socColor}`, backgroundImage: props.toSOC > 80 ? `${socGradientColor}` : "", '--new-battery-soc': `${props.toSOC}%`, '--old-battery-soc': `${props.fromSOC}%` }}></div>
       </div>
     </div>

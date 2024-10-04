@@ -47,9 +47,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
       <div className='row-span-3 '>
         <div className='flex w-full h-full'>
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
-            <div>
+            <div className='flex'>
               <ElectricTowerIcon className='size-20 mb-6' fillColor={accentColors[3]} />
-              <div className='text-accent-3 text-md 2xl:text-2xl'>{String(result.timeseries[timeFrame].gridPower.toFixed(2)) + ' MW'}</div>
+              <div className='text-accent-3 text-sm mt-6'>{String(result.timeseries[timeFrame].gridPower.toFixed(2)) + ' MW'}</div>
             </div>
           </div>
         </div>
@@ -58,9 +58,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
       <div className='row-span-3 '>
         <div className='flex w-full h-full'>
           <div className='flex flex-row mt-auto mx-auto pr-14 text-center'>
-            <div>
+            <div className='flex'>
               <PVIcon className='size-24' fillColor={accentColors[3]} />
-              <div className='text-accent-3 text-md 2xl:text-2xl'>{String(result.timeseries[timeFrame].solarPower.toFixed(2)) + ' MW'}</div>
+              <div className='text-accent-3 text-sm mt-6'>{String(result.timeseries[timeFrame].solarPower.toFixed(2)) + ' MW'}</div>
             </div>
           </div>
         </div>
@@ -74,7 +74,7 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
       <div className=' '></div>
       <div className=' '></div>
       <div className='flex mt-auto pl-2 col-span-2 row-span-11'>
-        <Battery fromSOC={(result.timeseries[timeFrame - 1 > 0 ? timeFrame - 1 : 0].batterySOC / 100) * 96} toSOC={(result.timeseries[timeFrame].batterySOC / 100) * 96}></Battery>
+        <Battery fromSOC={(result.timeseries[timeFrame - 1 > 0 ? timeFrame - 1 : 0].batterySOC / 100) * 94} toSOC={(result.timeseries[timeFrame].batterySOC / 100) * 94}></Battery>
         <div className='pl-6 pt-32 text-right'>
           {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryCellVoltage.toFixed(2)) + ' V'}</div> */}
           {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) + ' MW'}</div> */}
@@ -90,9 +90,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
             <div className='mx-auto h-full w-4 bg-accent-3'></div>
-            <FaAnglesDown className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-6', { hidden: !(Number(result.timeseries[timeFrame].gridPower.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
@@ -101,9 +101,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
             <div className='mx-auto h-full w-4 bg-accent-3'></div>
-            <FaAnglesDown className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-6', { hidden: !(Number(result.timeseries[timeFrame].solarPower.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
@@ -126,9 +126,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto h-full flex'>
             <div className='mx-auto h-full w-4 bg-accent-3'></div>
-            <FaAnglesDown className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) === 0) })}></div>
+            <FaAnglesDown className={clsx('my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) < 0) })} />
+            <div className={clsx('my-auto size-6', { hidden: !(Number(result.timeseries[timeFrame].loadDemand.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
@@ -137,9 +137,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
         <div className='w-full h-full flex'>
           <div className='mx-auto pl-14 h-full flex'>
             <div className='mx-auto h-full w-4 bg-accent-3'></div>
-            <FaAnglesDown className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) > 0) })} />
-            <FaAnglesUp className={clsx('my-auto text-accent-1 size-10', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) < 0) })} />
-            <div className={clsx('my-auto size-10', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) === 0) })}></div>
+            <FaAnglesDown className={clsx('ml-4 my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) > 0) })} />
+            <FaAnglesUp className={clsx('ml-4 my-auto text-accent-1 size-6', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) < 0) })} />
+            <div className={clsx('ml-4 my-auto size-6', { hidden: !(Number(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) === 0) })}></div>
           </div>
         </div>
       </div>
@@ -157,9 +157,9 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
       <div className='row-span-3 '>
         <div className='flex w-full h-full'>
           <div className='flex flex-row mb-auto mx-auto pr-14 text-center'>
-            <div>
+            <div className='flex'>
               <BuildingIcon className='size-24' fillColor={accentColors[3]} />
-              <div className='text-accent-3 text-md 2xl:text-2xl'>{String(result.timeseries[timeFrame].loadDemand.toFixed(2)) + ' MW'}</div>
+              <div className='text-accent-3 text-sm mt-8'>{String(result.timeseries[timeFrame].loadDemand.toFixed(2)) + ' MW'}</div>
             </div>
           </div>
         </div>

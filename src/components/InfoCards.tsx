@@ -27,8 +27,8 @@ const InfoCard: React.FunctionComponent<InfoCardProps> = (props) => {
 
   return (
     <div className='w-1/4 text-foreground bg-background'>
-      <div className='w-full text-center p-2 text-sm 2xl:text-xl'>{props.title}</div>
-      <div className='w-full text-center text-accent-2 p-2 text-lg 2xl:text-2xl'>{valueWithUnit}</div>
+      <div className='w-full text-center p-2 text-sm'>{props.title}</div>
+      <div className='w-full text-center text-accent-2 p-2 text-2xl'>{valueWithUnit}</div>
     </div>
   );
 };

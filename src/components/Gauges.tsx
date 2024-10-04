@@ -101,7 +101,7 @@ const GaugeItem: React.FunctionComponent<GaugeItemProps> = (props) => {
         minValue={props.minValue}
         maxValue={props.maxValue}
       />
-      <div className='w-full text-center pb-2 text-sm 2xl:text-xl'>{props.label}</div>
+      <div className='w-full text-center pb-2 text-md'>{props.label}</div>
     </div>
   );
 };
