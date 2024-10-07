@@ -94,7 +94,7 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
         {darkMode && <Image width={200} height={50} src='/ASTAR_BC_Horizontal_Logo__White_RGB.png' alt='ASTAR Battery Centre Logo' />}
         {!darkMode && <Image width={200} height={50} src='/ASTAR_BC_Horizontal_Logo__BW_RGB.png' alt='ASTAR Battery Centre Logo' />}
       </div>
-      <div className='flex flex-col gap-y-10 my-auto overflow-y-scroll'>
+      <div className='flex flex-col gap-y-10 my-auto overflow-y-none'>
         <SideBarRadioGroup value={buildingType} setValue={setBuildingType}></SideBarRadioGroup>
         <SideBarSliderItem value={batteryEnergy} unit='MWh' setValue={setBatteryEnergy} minValue={1} maxValue={10} stepValue={1}>
           Total Battery Energy

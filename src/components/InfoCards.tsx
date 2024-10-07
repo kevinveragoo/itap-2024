@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useGlobalContext } from '@/context_store/global_context';
+import Link from 'next/link';
 
 type InfoCardsProps = {};
 
@@ -26,10 +27,14 @@ const InfoCard: React.FunctionComponent<InfoCardProps> = (props) => {
     const valueWithUnit = props.unit === "$k" ? `$ ${(props.value/1000).toFixed(2)} k` : `${props.value.toFixed(2)} %`
 
   return (
+    
     <div className='w-1/4 text-foreground bg-background'>
-      <div className='w-full text-center p-2 text-sm'>{props.title}</div>
+      <Link href={`/slides`}>
+        <div className='w-full text-center p-2 text-sm'>{props.title}</div>
       <div className='w-full text-center text-accent-2 p-2 text-2xl'>{valueWithUnit}</div>
-    </div>
+       </Link>
+      </div>
+   
   );
 };
 

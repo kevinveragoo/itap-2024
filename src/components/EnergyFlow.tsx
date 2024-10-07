@@ -33,6 +33,7 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
   const { darkMode, setDarkMode } = useGlobalContext();
   const { result, setResult } = useGlobalContext();
   const { timeFrame, setTimeFrame } = useGlobalContext();
+  const { batteryEnergy, setBatteryEnergy } = useGlobalContext();
   const [accentColors, setAccentColors] = useState(['#ffffff', '#ffffff', '#ffffff', '#ffffff']);
 
   useEffect(() => {
@@ -78,7 +79,8 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
         <div className='pl-6 pt-32 text-right'>
           {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryCellVoltage.toFixed(2)) + ' V'}</div> */}
           {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) + ' MW'}</div> */}
-          <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batterySOC.toFixed(0)) + ' %'}</div>
+          <div className='text-md text-accent-3'>{String(result.timeseries[timeFrame].batterySOC.toFixed(0)) + ' %'}</div>
+          <div className='text-sm text-accent-3'>{`Capacity: ${batteryEnergy} MWh`}</div>
         </div>
       </div>
       <div className=' '></div>

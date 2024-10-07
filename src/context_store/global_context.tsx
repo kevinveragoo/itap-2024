@@ -52,7 +52,7 @@ export const GlobalContextProvider: React.FunctionComponent<GlobalContextProvide
   const [darkMode, setDarkMode] = useState(true);
 
   const [batteryCost, setBatteryCost] = useState(150);
-  const [batteryEnergy, setBatteryEnergy] = useState(3);
+  const [batteryEnergy, setBatteryEnergy] = useState(1);
   const [electricalCost, setElectricalCost] = useState(0.3);
   const [buildingType, setBuildingType] = useState(BUILDING_TYPES.length > 0 ? BUILDING_TYPES[0] : "");
   const [batteryLife, setBatteryLife] = useState(10);

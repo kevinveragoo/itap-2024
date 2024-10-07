@@ -136,7 +136,7 @@ export default function Home() {
         <div className='h-2/6 bg-card rounded-md overflow-clip shadow-lg'>
           <EnergyFlow></EnergyFlow>
         </div>
-        <div className='h-1/6 bg-card rounded-md overflow-scroll shadow-lg'>
+        <div className='h-1/6 bg-card rounded-md overflow-none shadow-lg'>
           <InfoCards></InfoCards>
         </div>
       </div>
