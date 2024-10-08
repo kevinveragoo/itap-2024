@@ -17,7 +17,7 @@ const attribute_input: Ordbocker_Attribute = {
   attributes: [
     { key: "profileId", boundary: new Boundary(false, BoundType.StringStrict, undefined), isMandatory: true },
     { key: "timestamp", boundary: new Boundary(false, BoundType.DateTime), isMandatory: true },
-    { key: "batteryEnergy", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
+    { key: "batteryEnergy", boundary: new Boundary(true, undefined, NumberRange.ZeroPositive), isMandatory: true },
     { key: "batteryLife", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
     { key: "batteryCost", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },
     { key: "gridCost", boundary: new Boundary(true, undefined, NumberRange.NonZeroPositive), isMandatory: true },

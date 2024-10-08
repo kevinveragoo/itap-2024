@@ -1,6 +1,6 @@
 {
 "Power Load Type": "ind",
-"Total Battery Energy [MWh]": 2.0,
+"Total Battery Energy [MWh]": 0.0,
 "Battery Life [yr]": 10,
 "Battery Unit Cost [S$/kWh]": 150.0,
 "Grid Electricity Rate [S$/kWh]": 0.3
