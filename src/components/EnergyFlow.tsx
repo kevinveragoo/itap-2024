@@ -80,7 +80,7 @@ const EnergyFlow: React.FunctionComponent<EnergyFlowProps> = (props) => {
           {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryCellVoltage.toFixed(2)) + ' V'}</div> */}
           {/* <div className='text-md 2xl:text-2xl text-accent-3'>{String(result.timeseries[timeFrame].batteryChargePower.toFixed(2)) + ' MW'}</div> */}
           <div className='text-md text-accent-3'>{String(result.timeseries[timeFrame].batterySOC.toFixed(0)) + ' %'}</div>
-          <div className='text-sm text-accent-3'>{`Capacity: ${batteryEnergy} MWh`}</div>
+          <div className='text-sm text-accent-3'>{`${batteryEnergy} MWh Battery`}</div>
         </div>
       </div>
       <div className=' '></div>

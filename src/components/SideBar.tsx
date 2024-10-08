@@ -91,12 +91,12 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
         onClick={() => {
           setDarkMode((prev) => !prev);
         }}>
-        {darkMode && <Image width={200} height={50} src='/ASTAR_BC_Horizontal_Logo__White_RGB.png' alt='ASTAR Battery Centre Logo' />}
-        {!darkMode && <Image width={200} height={50} src='/ASTAR_BC_Horizontal_Logo__BW_RGB.png' alt='ASTAR Battery Centre Logo' />}
+        {darkMode && <Image width={200} height={50} src='/ASTAR_Horizontal_Logo_White.png' alt='ASTAR Battery Centre Logo' />}
+        {!darkMode && <Image width={200} height={50} src='/ASTAR_Horizontal_Logo_BW.png' alt='ASTAR Battery Centre Logo' />}
       </div>
       <div className='flex flex-col gap-y-10 my-auto overflow-y-none'>
         <SideBarRadioGroup value={buildingType} setValue={setBuildingType}></SideBarRadioGroup>
-        <SideBarSliderItem value={batteryEnergy} unit='MWh' setValue={setBatteryEnergy} minValue={1} maxValue={10} stepValue={1}>
+        <SideBarSliderItem value={batteryEnergy} unit='MWh' setValue={setBatteryEnergy} minValue={0} maxValue={10} stepValue={1}>
           Total Battery Energy
         </SideBarSliderItem>
         <SideBarSliderItem value={batteryLife} unit='years' setValue={setBatteryLife} minValue={3} maxValue={15} stepValue={1}>

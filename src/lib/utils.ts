@@ -13,9 +13,9 @@ export function customColorClass2Hex(customColorClass: string) {
   let h = Number(hslComponents[0]);
   let s = Number(hslComponents[1].split('%')[0]);
   let l = Number(hslComponents[2].split('%')[0]);
-  console.log(h);
-  console.log(s);
-  console.log(l);
+  // console.log(h);
+  // console.log(s);
+  // console.log(l);
 
   l /= 100;
   const a = (s * Math.min(l, 1 - l)) / 100;
