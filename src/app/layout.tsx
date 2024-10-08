@@ -6,8 +6,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'ITAP24',
-  description: 'My Battery',
+  title: 'ASTAR BC',
+  description: 'ASTAR Battery Centre demo for ITAP 2024.',
 };
 
 export default function RootLayout({

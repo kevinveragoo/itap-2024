@@ -90,7 +90,7 @@ export function ProfileChart() {
       },
       title: {
         display: true,
-        text: 'Solar and Building Load Power Profile ',
+        text: 'Solar and Building Load Power Profile [MW]',
         color: 'gray',
         font: {
           size: 16,

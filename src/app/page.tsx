@@ -52,7 +52,7 @@ export default function Home() {
     return () => clearTimeout(delayInputTimeoutId);
   }, [batteryEnergy]);
 
-  const [debouncedElectricalCost, setDebouncedElectricalCost] = useState(10);
+  const [debouncedElectricalCost, setDebouncedElectricalCost] = useState(0.3);
   useEffect(() => {
     const delayInputTimeoutId = setTimeout(() => {
       setDebouncedElectricalCost(electricalCost);
@@ -63,7 +63,7 @@ export default function Home() {
  const [debouncedBatteryLife, setDebouncedBatteryLife] = useState(10);
  useEffect(() => {
    const delayInputTimeoutId = setTimeout(() => {
-     setDebouncedElectricalCost(batteryLife);
+     setDebouncedBatteryLife(batteryLife);
    }, 500);
    return () => clearTimeout(delayInputTimeoutId);
  }, [batteryLife]);
@@ -82,12 +82,13 @@ export default function Home() {
         gridCost: debouncedElectricalCost,
         batteryLife: debouncedBatteryLife,
       };
+      console.log(newInput);
       const newResult = await fetchResults(newInput);
-      console.log(newResult);
+      // console.log(newResult);
       if (newResult) setResult(newResult);
       else alert('There was an error with the API.');
     })();
-    console.log(debouncedElectricalCost);
+    // console.log(debouncedElectricalCost);
   }, [debouncedBatteryCost, debouncedBatteryEnergy, debouncedElectricalCost, buildingType, setResult, setTimeFrame, debouncedBatteryLife]);
 
   // Timer functions.
