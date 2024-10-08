@@ -18,7 +18,6 @@ dict_in = {
     'Battery Unit Cost [S$/kWh]': float(sys.argv[4]),
     'Grid Electricity Rate [S$/kWh]': float(sys.argv[5]),
 }
-
 with open(os.path.join(script_dir, 'data-misc', 'itap2024', 'in-param.json'), 'wt') as file:
     json.dump(dict_in, file, indent=0)
 
@@ -94,7 +93,7 @@ kwh_nom = 0.01
 
 kwh_batt = dict_in['Total Battery Energy [MWh]']*1e3
 batt_fac = kwh_batt/kwh_nom
-z0 = 0.6
+z0 = 0 if batt_fac <= 0 else 0.6
 ocv = ecm.ocv
 ecm.set_param(param={
     'z-ini': ocv.z2zn(z0),
@@ -142,7 +141,8 @@ load = spintp.interp1d(
 )(t)
 solar = surp + load
 solar_used = load - grid + pchg
-solar_uti = np.ones_like(solar)
+# solar_uti = np.ones_like(solar)
+solar_uti = np.zeros_like(solar)
 ind = solar > 0
 solar_uti[ind] = solar_used[ind]/solar[ind]
 df_out = pd.DataFrame({
