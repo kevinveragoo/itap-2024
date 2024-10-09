@@ -92,7 +92,7 @@ const SideBar: React.FunctionComponent<SideBarProps> = (props) => {
           setDarkMode((prev) => !prev);
         }}>
         {darkMode && <Image width={200} height={50} src='/ASTAR_Horizontal_Logo_White.png' alt='ASTAR Battery Centre Logo' />}
-        {!darkMode && <Image width={200} height={50} src='/ASTAR_Horizontal_Logo_BW.png' alt='ASTAR Battery Centre Logo' />}
+        {!darkMode && <Image width={200} height={50} src='/ASTAR_Horizontal Logo_BW.png' alt='ASTAR Battery Centre Logo' />}
       </div>
       <div className='flex flex-col gap-y-10 my-auto overflow-y-none'>
         <SideBarRadioGroup value={buildingType} setValue={setBuildingType}></SideBarRadioGroup>
