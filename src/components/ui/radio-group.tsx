@@ -26,10 +26,10 @@ const RadioGroupItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>
 >(({ className, ...props }, ref) => {
   return (
-    <RadioGroupPrimitive.Item ref={ref} className={cn('aspect-square h-4 w-4 rounded-full border border-foreground text-primary shadow focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50', className)} {...props}>
+    <RadioGroupPrimitive.Item ref={ref} className={cn('aspect-square h-6 w-6 rounded-full border border-foreground text-foreground shadow focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50', className)} {...props}>
       <RadioGroupPrimitive.Indicator className='flex items-center justify-center'>
         {/* <CheckIcon className="h-3.5 w-3.5 font-bold fill-primary text-accent-2" /> */}
-        <Circle className='h-2.5 w-2.5 fill-current text-accent-2' />
+        <Circle className='h-4 w-4 fill-current text-accent-2' />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );
